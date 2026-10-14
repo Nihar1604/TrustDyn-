@@ -1,0 +1,111 @@
+# ==============================================================================
+# Docker Compose Specification for Trust-Aware Multi-Agent Orchestration
+# Services: PostgreSQL 16, FastAPI Backend, React/Vite Telemetry Dashboard
+# ==============================================================================
+
+version: "3.8"
+
+services:
+  # ----------------------------------------------------------------------------
+  # PostgreSQL 16 Persistent Application Database
+  # ----------------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: trust-orchestrator-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-trust_orchestrator}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - trust-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-trust_orchestrator}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    # Security: Not bound publicly by default. Localhost-only bind available for local debugging:
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  # ----------------------------------------------------------------------------
+  # FastAPI Orchestration & Telemetry Backend
+  # ----------------------------------------------------------------------------
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: trust-orchestrator-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-trust_orchestrator}
+      APP_ENV: ${APP_ENV:-production}
+      DEBUG: ${DEBUG:-false}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      HOST: 0.0.0.0
+      PORT: 8000
+      CORS_ORIGINS: '["http://localhost:3000","http://127.0.0.1:3000","http://localhost:5173","http://127.0.0.1:5173"]'
+      REAL_AGENT_ENABLED: ${REAL_AGENT_ENABLED:-false}
+      LLM_PROVIDER: ${LLM_PROVIDER:-mock}
+      RUN_MIGRATIONS: "true"
+      AUTO_SEED: "true"
+      DB_POOL_SIZE: 10
+      DB_MAX_OVERFLOW: 20
+      DB_POOL_TIMEOUT: 30.0
+      DB_POOL_RECYCLE: 1800
+      DB_CONNECT_TIMEOUT: 5
+    ports:
+      - "8000:8000"
+    networks:
+      - trust-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://127.0.0.1:8000/api/v1/health/liveness || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # ----------------------------------------------------------------------------
+  # React + Vite Live Telemetry Dashboard (Served via Nginx)
+  # ----------------------------------------------------------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: trust-orchestrator-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "3000:80"
+    networks:
+      - trust-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+# ------------------------------------------------------------------------------
+# Isolated Internal Network
+# ------------------------------------------------------------------------------
+networks:
+  trust-net:
+    name: trust-orchestrator-network
+    driver: bridge
+
+# ------------------------------------------------------------------------------
+# Persistent Volume Declarations
+# ------------------------------------------------------------------------------
+volumes:
+  postgres_data:
+    name: trust-orchestrator-postgres-data
+    driver: local

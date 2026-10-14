@@ -1,0 +1,185 @@
+{
+  "agent_failure_predictor": [
+    {
+      "model_name": "agent_failure_predictor",
+      "model_type": "LOGISTIC_REGRESSION",
+      "version": "1.0.0",
+      "training_timestamp": "2026-09-28T08:10:48.704786+00:00",
+      "training_samples": 19,
+      "feature_count": 21,
+      "feature_names": [
+        "trust_score",
+        "trust_confidence",
+        "risk_score",
+        "historical_success_rate",
+        "historical_failure_rate",
+        "recent_success_rate",
+        "average_latency_ms",
+        "latency_variance",
+        "security_violation_rate",
+        "replacement_rate",
+        "recovery_rate",
+        "task_complexity",
+        "capability_match",
+        "resource_efficiency",
+        "token_efficiency",
+        "availability",
+        "trend_score",
+        "attempt_number",
+        "was_retry",
+        "was_replacement",
+        "selection_utility"
+      ],
+      "metrics": {
+        "accuracy": 0.5714285714285714,
+        "precision": 0.25,
+        "recall": 1.0,
+        "f1": 0.4,
+        "roc_auc": 1.0,
+        "confusion_matrix": [
+          [
+            3,
+            3
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "coefficients": {
+          "trust_score": 0.3431437313556671,
+          "trust_confidence": 0.5518388748168945,
+          "risk_score": -0.343144029378891,
+          "historical_success_rate": -0.5647693872451782,
+          "historical_failure_rate": 0.0,
+          "recent_success_rate": -0.5647693872451782,
+          "average_latency_ms": -0.11932728439569473,
+          "latency_variance": 0.0,
+          "security_violation_rate": -0.5647693872451782,
+          "replacement_rate": 0.0,
+          "recovery_rate": 0.0,
+          "task_complexity": -0.24084188044071198,
+          "capability_match": 0.0,
+          "resource_efficiency": 0.0,
+          "token_efficiency": 0.0,
+          "availability": 0.0,
+          "trend_score": -0.5647692680358887,
+          "attempt_number": 0.0,
+          "was_retry": 0.0,
+          "was_replacement": 0.0,
+          "selection_utility": 0.5556429624557495
+        }
+      },
+      "status": "ACTIVE",
+      "model_path": "C:\\Users\\NIHAR\\OneDrive\\Desktop\\TY-AIDS-EDI - 1\\Main\\backend\\models\\agent_failure_predictor_1.0.0.joblib"
+    }
+  ],
+  "agent_anomaly_detector": [
+    {
+      "model_name": "agent_anomaly_detector",
+      "model_type": "ISOLATION_FOREST",
+      "version": "1.0.0",
+      "training_timestamp": "2026-09-28T08:10:49.096625+00:00",
+      "training_samples": 19,
+      "feature_count": 21,
+      "feature_names": [
+        "trust_score",
+        "trust_confidence",
+        "risk_score",
+        "historical_success_rate",
+        "historical_failure_rate",
+        "recent_success_rate",
+        "average_latency_ms",
+        "latency_variance",
+        "security_violation_rate",
+        "replacement_rate",
+        "recovery_rate",
+        "task_complexity",
+        "capability_match",
+        "resource_efficiency",
+        "token_efficiency",
+        "availability",
+        "trend_score",
+        "attempt_number",
+        "was_retry",
+        "was_replacement",
+        "selection_utility"
+      ],
+      "metrics": {
+        "anomaly_count": 2,
+        "anomaly_ratio": 0.2857142857142857,
+        "score_min": -0.08225320604263064,
+        "score_max": 0.0562028126193716,
+        "score_mean": 0.017487367888812357,
+        "precision_vs_pseudo_ground_truth": 0.0,
+        "recall_vs_pseudo_ground_truth": 0.0,
+        "f1_vs_pseudo_ground_truth": 0.0
+      },
+      "status": "ACTIVE",
+      "model_path": "C:\\Users\\NIHAR\\OneDrive\\Desktop\\TY-AIDS-EDI - 1\\Main\\backend\\models\\agent_anomaly_detector_1.0.0.joblib"
+    }
+  ],
+  "agent_performance_predictor": [
+    {
+      "model_name": "agent_performance_predictor",
+      "model_type": "RANDOM_FOREST_REGRESSOR",
+      "version": "1.0.0",
+      "training_timestamp": "2026-09-28T08:10:49.248464+00:00",
+      "training_samples": 19,
+      "feature_count": 21,
+      "feature_names": [
+        "trust_score",
+        "trust_confidence",
+        "risk_score",
+        "historical_success_rate",
+        "historical_failure_rate",
+        "recent_success_rate",
+        "average_latency_ms",
+        "latency_variance",
+        "security_violation_rate",
+        "replacement_rate",
+        "recovery_rate",
+        "task_complexity",
+        "capability_match",
+        "resource_efficiency",
+        "token_efficiency",
+        "availability",
+        "trend_score",
+        "attempt_number",
+        "was_retry",
+        "was_replacement",
+        "selection_utility"
+      ],
+      "metrics": {
+        "mae": 0.2672390143928074,
+        "rmse": 0.3617511773537161,
+        "r2": -0.07766040460572565,
+        "feature_importances": {
+          "trust_score": 0.09292514898592849,
+          "trust_confidence": 0.4980968788184471,
+          "risk_score": 0.07218010958952956,
+          "historical_success_rate": 0.03157385930141764,
+          "historical_failure_rate": 0.0,
+          "recent_success_rate": 0.044499335384486846,
+          "average_latency_ms": 0.030762085062542667,
+          "latency_variance": 0.0,
+          "security_violation_rate": 0.038356527858712915,
+          "replacement_rate": 0.0,
+          "recovery_rate": 0.0,
+          "task_complexity": 0.010893504605783302,
+          "capability_match": 0.0,
+          "resource_efficiency": 0.0,
+          "token_efficiency": 0.0,
+          "availability": 0.0,
+          "trend_score": 0.0752934052456551,
+          "attempt_number": 0.0,
+          "was_retry": 0.0,
+          "was_replacement": 0.0,
+          "selection_utility": 0.10541914514749631
+        }
+      },
+      "status": "ACTIVE",
+      "model_path": "C:\\Users\\NIHAR\\OneDrive\\Desktop\\TY-AIDS-EDI - 1\\Main\\backend\\models\\agent_performance_predictor_1.0.0.joblib"
+    }
+  ]
+}

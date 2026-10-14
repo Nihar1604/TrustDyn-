@@ -1,0 +1,41 @@
+# Python cache and bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Environments
+.venv/
+venv/
+env/
+ENV/
+
+# Secrets and local configurations
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Git and IDE
+.git/
+.gitignore
+.idea/
+.vscode/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Local databases and caches
+*.db
+*.sqlite
+*.sqlite3
+trust_orchestrator.db
+
+# Build artifacts
+build/
+dist/
+*.egg-info/

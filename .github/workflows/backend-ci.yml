@@ -1,0 +1,85 @@
+name: Backend CI & Research Quality Gate
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-ci.yml"
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-ci.yml"
+
+jobs:
+  quality-and-tests:
+    name: Lint, Test & Smoke Benchmark
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: trust_orchestrator_test
+          POSTGRES_USER: testuser
+          POSTGRES_PASSWORD: testpassword
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
+
+      - name: Verify code formatting (Black)
+        run: black app tests --check
+
+      - name: Verify import sorting (isort)
+        run: isort app tests --check-only
+
+      - name: Run code linter (Flake8)
+        run: flake8 app tests --max-line-length=120
+
+      - name: Run automated test suite (SQLite in-memory & unit tests)
+        run: pytest -q
+
+      - name: Run PostgreSQL Integration Health Check
+        env:
+          DATABASE_URL: postgresql+psycopg://testuser:testpassword@localhost:5432/trust_orchestrator_test
+        run: |
+          python -c "
+          from sqlalchemy import create_engine, text
+          engine = create_engine('${DATABASE_URL}')
+          with engine.connect() as conn:
+              res = conn.execute(text('SELECT 1')).scalar()
+              print('PostgreSQL 16 connection verified:', res == 1)
+          "
+
+      - name: Execute Deterministic Smoke Benchmark (10 tasks, seed 42)
+        run: |
+          python -m app.cli experiment stress --tasks 10 --concurrency 2 --trials 1 --seed 42 --json
