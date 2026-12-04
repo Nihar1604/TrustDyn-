@@ -10,8 +10,9 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
-# Ensure backend root is available on sys.path
+# Ensure backend root and repository root are available on sys.path
 sys.path.insert(0, os.path.realpath(os.path.join(os.path.dirname(__file__), "..")))
+sys.path.insert(0, os.path.realpath(os.path.join(os.path.dirname(__file__), "../..")))
 
 from app.core.database import Base, get_db  # noqa: E402
 from app.main import app  # noqa: E402

@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420" style="background-color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif;">
+<text x="400" y="30" text-anchor="middle" font-size="16" font-weight="bold" fill="#1e293b">Figure 1: Orchestrator Decision vs. End-to-End Latency by Strategy</text>
+<text x="400" y="48" text-anchor="middle" font-size="12" fill="#64748b">(N=20 nominal tasks per strategy, seed 42; error bars indicate ±1 standard deviation / IQR*)</text>
+<line x1="90" y1="340.0" x2="760" y2="340.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4"/>
+<text x="78" y="344.0" text-anchor="end" font-size="11" fill="#64748b">0</text>
+<line x1="90" y1="300.0" x2="760" y2="300.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4"/>
+<text x="78" y="304.0" text-anchor="end" font-size="11" fill="#64748b">10</text>
+<line x1="90" y1="260.0" x2="760" y2="260.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4"/>
+<text x="78" y="264.0" text-anchor="end" font-size="11" fill="#64748b">20</text>
+<line x1="90" y1="220.0" x2="760" y2="220.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4"/>
+<text x="78" y="224.0" text-anchor="end" font-size="11" fill="#64748b">30</text>
+<line x1="90" y1="180.0" x2="760" y2="180.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4"/>
+<text x="78" y="184.0" text-anchor="end" font-size="11" fill="#64748b">40</text>
+<line x1="90" y1="140.0" x2="760" y2="140.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4"/>
+<text x="78" y="144.0" text-anchor="end" font-size="11" fill="#64748b">50</text>
+<line x1="90" y1="100.0" x2="760" y2="100.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4"/>
+<text x="78" y="104.0" text-anchor="end" font-size="11" fill="#64748b">60</text>
+<line x1="90" y1="60.0" x2="760" y2="60.0" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4"/>
+<text x="78" y="64.0" text-anchor="end" font-size="11" fill="#64748b">70</text>
+<text x="25" y="200.0" text-anchor="middle" font-size="13" font-weight="600" fill="#334155" transform="rotate(-90 25 200.0)">Execution Latency (ms)</text>
+<line x1="90" y1="60" x2="90" y2="340" stroke="#94a3b8" stroke-width="1.5"/>
+<line x1="90" y1="340" x2="760" y2="340" stroke="#94a3b8" stroke-width="1.5"/>
+<rect x="117.83333333333334" y="173.5612" width="26" height="166.4388" fill="#3b82f6" rx="3"/>
+<line x1="130.83333333333334" y1="86.46440000000001" x2="130.83333333333334" y2="260.658" stroke="#1e3a8a" stroke-width="1.5"/>
+<line x1="126.83333333333334" y1="86.46440000000001" x2="134.83333333333334" y2="86.46440000000001" stroke="#1e3a8a" stroke-width="1.5"/>
+<line x1="126.83333333333334" y1="260.658" x2="134.83333333333334" y2="260.658" stroke="#1e3a8a" stroke-width="1.5"/>
+<rect x="147.83333333333334" y="120.59880000000001" width="26" height="219.4012" fill="#0ea5e9" rx="3"/>
+<line x1="160.83333333333334" y1="60.0" x2="160.83333333333334" y2="244.894" stroke="#0369a1" stroke-width="1.5"/>
+<line x1="156.83333333333334" y1="60.0" x2="164.83333333333334" y2="60.0" stroke="#0369a1" stroke-width="1.5"/>
+<line x1="156.83333333333334" y1="244.894" x2="164.83333333333334" y2="244.894" stroke="#0369a1" stroke-width="1.5"/>
+<text x="130.83333333333334" y="165.5612" text-anchor="middle" font-size="9" fill="#1e293b">41.6</text>
+<text x="160.83333333333334" y="112.59880000000001" text-anchor="middle" font-size="9" fill="#1e293b">54.9</text>
+<text x="145.83333333333334" y="360" text-anchor="middle" font-size="11" font-weight="500" fill="#1e293b">Random</text>
+<rect x="229.5" y="253.11" width="26" height="86.89" fill="#3b82f6" rx="3"/>
+<line x1="242.5" y1="222.3592" x2="242.5" y2="283.8608" stroke="#1e3a8a" stroke-width="1.5"/>
+<line x1="238.5" y1="222.3592" x2="246.5" y2="222.3592" stroke="#1e3a8a" stroke-width="1.5"/>
+<line x1="238.5" y1="283.8608" x2="246.5" y2="283.8608" stroke="#1e3a8a" stroke-width="1.5"/>
+<rect x="259.5" y="237.1676" width="26" height="102.8324" fill="#0ea5e9" rx="3"/>
+<line x1="272.5" y1="206.04319999999998" x2="272.5" y2="268.29200000000003" stroke="#0369a1" stroke-width="1.5"/>
+<line x1="268.5" y1="206.04319999999998" x2="276.5" y2="206.04319999999998" stroke="#0369a1" stroke-width="1.5"/>
+<line x1="268.5" y1="268.29200000000003" x2="276.5" y2="268.29200000000003" stroke="#0369a1" stroke-width="1.5"/>
+<text x="242.5" y="245.11" text-anchor="middle" font-size="9" fill="#1e293b">21.7</text>
+<text x="272.5" y="229.1676" text-anchor="middle" font-size="9" fill="#1e293b">25.7</text>
+<text x="257.5" y="360" text-anchor="middle" font-size="11" font-weight="500" fill="#1e293b">Round-Robin</text>
+<rect x="341.1666666666667" y="273.9072" width="26" height="66.0928" fill="#3b82f6" rx="3"/>
+<line x1="354.1666666666667" y1="256.418" x2="354.1666666666667" y2="291.39639999999997" stroke="#1e3a8a" stroke-width="1.5"/>
+<line x1="350.1666666666667" y1="256.418" x2="358.1666666666667" y2="256.418" stroke="#1e3a8a" stroke-width="1.5"/>
+<line x1="350.1666666666667" y1="291.39639999999997" x2="358.1666666666667" y2="291.39639999999997" stroke="#1e3a8a" stroke-width="1.5"/>
+<rect x="371.1666666666667" y="259.24" width="26" height="80.76" fill="#0ea5e9" rx="3"/>
+<line x1="384.1666666666667" y1="240.82920000000001" x2="384.1666666666667" y2="277.6508" stroke="#0369a1" stroke-width="1.5"/>
+<line x1="380.1666666666667" y1="240.82920000000001" x2="388.1666666666667" y2="240.82920000000001" stroke="#0369a1" stroke-width="1.5"/>
+<line x1="380.1666666666667" y1="277.6508" x2="388.1666666666667" y2="277.6508" stroke="#0369a1" stroke-width="1.5"/>
+<text x="354.1666666666667" y="265.9072" text-anchor="middle" font-size="9" fill="#1e293b">16.5</text>
+<text x="384.1666666666667" y="251.24" text-anchor="middle" font-size="9" fill="#1e293b">20.2</text>
+<text x="369.1666666666667" y="360" text-anchor="middle" font-size="11" font-weight="500" fill="#1e293b">Capability</text>
+<rect x="452.8333333333333" y="289.8508" width="26" height="50.1492" fill="#3b82f6" rx="3"/>
+<line x1="465.8333333333333" y1="284.1856" x2="465.8333333333333" y2="295.516" stroke="#1e3a8a" stroke-width="1.5"/>
+<line x1="461.8333333333333" y1="284.1856" x2="469.8333333333333" y2="284.1856" stroke="#1e3a8a" stroke-width="1.5"/>
+<line x1="461.8333333333333" y1="295.516" x2="469.8333333333333" y2="295.516" stroke="#1e3a8a" stroke-width="1.5"/>
+<rect x="482.8333333333333" y="275.4644" width="26" height="64.5356" fill="#0ea5e9" rx="3"/>
+<line x1="495.8333333333333" y1="269.4184" x2="495.8333333333333" y2="281.5104" stroke="#0369a1" stroke-width="1.5"/>
+<line x1="491.8333333333333" y1="269.4184" x2="499.8333333333333" y2="269.4184" stroke="#0369a1" stroke-width="1.5"/>
+<line x1="491.8333333333333" y1="281.5104" x2="499.8333333333333" y2="281.5104" stroke="#0369a1" stroke-width="1.5"/>
+<text x="465.8333333333333" y="281.8508" text-anchor="middle" font-size="9" fill="#1e293b">12.5</text>
+<text x="495.8333333333333" y="267.4644" text-anchor="middle" font-size="9" fill="#1e293b">16.1</text>
+<text x="480.8333333333333" y="360" text-anchor="middle" font-size="11" font-weight="500" fill="#1e293b">Trust-Aware</text>
+<rect x="564.5000000000001" y="278.512" width="26" height="61.488" fill="#3b82f6" rx="3"/>
+<line x1="577.5000000000001" y1="265.882" x2="577.5000000000001" y2="291.142" stroke="#1e3a8a" stroke-width="1.5"/>
+<line x1="573.5000000000001" y1="265.882" x2="581.5000000000001" y2="265.882" stroke="#1e3a8a" stroke-width="1.5"/>
+<line x1="573.5000000000001" y1="291.142" x2="581.5000000000001" y2="291.142" stroke="#1e3a8a" stroke-width="1.5"/>
+<rect x="594.5000000000001" y="264.146" width="26" height="75.854" fill="#0ea5e9" rx="3"/>
+<line x1="607.5000000000001" y1="250.926" x2="607.5000000000001" y2="277.366" stroke="#0369a1" stroke-width="1.5"/>
+<line x1="603.5000000000001" y1="250.926" x2="611.5000000000001" y2="250.926" stroke="#0369a1" stroke-width="1.5"/>
+<line x1="603.5000000000001" y1="277.366" x2="611.5000000000001" y2="277.366" stroke="#0369a1" stroke-width="1.5"/>
+<text x="577.5000000000001" y="270.512" text-anchor="middle" font-size="9" fill="#1e293b">15.4</text>
+<text x="607.5000000000001" y="256.146" text-anchor="middle" font-size="9" fill="#1e293b">19.0</text>
+<text x="592.5000000000001" y="360" text-anchor="middle" font-size="11" font-weight="500" fill="#1e293b">Proposed (Ours)</text>
+<rect x="676.1666666666667" y="281.4604" width="26" height="58.5396" fill="#3b82f6" rx="3"/>
+<line x1="689.1666666666667" y1="267.0564" x2="689.1666666666667" y2="295.8644" stroke="#1e3a8a" stroke-width="1.5"/>
+<line x1="685.1666666666667" y1="267.0564" x2="693.1666666666667" y2="267.0564" stroke="#1e3a8a" stroke-width="1.5"/>
+<line x1="685.1666666666667" y1="295.8644" x2="693.1666666666667" y2="295.8644" stroke="#1e3a8a" stroke-width="1.5"/>
+<rect x="706.1666666666667" y="265.7904" width="26" height="74.20960000000001" fill="#0ea5e9" rx="3"/>
+<line x1="719.1666666666667" y1="252.7756" x2="719.1666666666667" y2="278.8052" stroke="#0369a1" stroke-width="1.5"/>
+<line x1="715.1666666666667" y1="252.7756" x2="723.1666666666667" y2="252.7756" stroke="#0369a1" stroke-width="1.5"/>
+<line x1="715.1666666666667" y1="278.8052" x2="723.1666666666667" y2="278.8052" stroke="#0369a1" stroke-width="1.5"/>
+<text x="689.1666666666667" y="273.4604" text-anchor="middle" font-size="9" fill="#1e293b">14.6</text>
+<text x="719.1666666666667" y="257.7904" text-anchor="middle" font-size="9" fill="#1e293b">18.6</text>
+<text x="704.1666666666667" y="360" text-anchor="middle" font-size="11" font-weight="500" fill="#1e293b">ML-Assisted*</text>
+<rect x="530" y="70" width="220" height="52" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" rx="4"/>
+<rect x="542" y="82" width="14" height="12" fill="#3b82f6" rx="2"/>
+<text x="564" y="92" font-size="11" fill="#334155">Decision Latency (ms)</text>
+<rect x="542" y="100" width="14" height="12" fill="#0ea5e9" rx="2"/>
+<text x="564" y="110" font-size="11" fill="#334155">End-to-End Latency (ms)</text>
+</svg>

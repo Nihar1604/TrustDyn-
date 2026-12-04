@@ -95,6 +95,11 @@ export const api = {
     }),
 
   // Interactive Task Runner (for live demonstration)
+  launchWorkflow: (data) =>
+    request("/workflows/launch", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
   createTask: (data) =>
     request("/tasks", {
       method: "POST",
@@ -113,6 +118,11 @@ export const api = {
     request(`/workflows/${workflowId}/start`, {
       method: "POST",
     }),
+  executeWorkflow: (workflowId, options = {}) =>
+    request(`/workflows/${workflowId}/execute`, {
+      method: "POST",
+      body: JSON.stringify(options),
+    }),
 
   // Telemetry Streaming & Event Bus
   getStreamStatus: () => request("/telemetry/stream/status"),
@@ -125,6 +135,8 @@ export const api = {
     }),
   getProviderEvaluations: () => request("/experiments/eval/provider/results"),
   getAvailableProviders: () => request("/experiments/eval/providers"),
+  getRealGroqSummary: () => request("/experiments/real-groq/summary"),
+  getRealGroqClaims: () => request("/experiments/real-groq/claims"),
 };
 
 /**

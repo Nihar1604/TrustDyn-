@@ -2,6 +2,7 @@
 execution, real-time trust telemetry, and resilient failure recovery."""
 
 import asyncio
+import concurrent.futures
 import time
 import uuid
 from abc import ABC, abstractmethod
@@ -70,6 +71,20 @@ from app.services.trust_service import TrustService
 from sqlalchemy.orm import Session
 
 logger = get_logger("runtime_orchestrator")
+
+
+def _run_coroutine_safely(coro):
+    """Safely executes an async coroutine, even if called from within an existing event loop."""
+    try:
+        loop = asyncio.get_running_loop()
+    except RuntimeError:
+        loop = None
+
+    if loop is not None and loop.is_running():
+        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+            return pool.submit(asyncio.run, coro).result()
+    else:
+        return asyncio.run(coro)
 
 
 class BaseRuntimeOrchestrator(ABC):
@@ -814,6 +829,8 @@ class RuntimeOrchestrator(BaseRuntimeOrchestrator):
                                 attempt_output = exec_result
                         else:
                             agent_type_key = (selected_agent.agent_type or "research").lower()
+                            wf_ctx = step.workflow.context if step.workflow and step.workflow.context else {}
+                            exec_mode = context_payload.get("run_mode") or wf_ctx.get("run_mode")
                             agent_instance = AgentFactory.create_agent_instance(
                                 agent_type=agent_type_key,
                                 agent_id=selected_agent.id,
@@ -821,8 +838,9 @@ class RuntimeOrchestrator(BaseRuntimeOrchestrator):
                                 capabilities=selected_agent.capabilities,
                                 provider=selected_agent.provider or "mock",
                                 model_name=selected_agent.model_name or "mock-model",
+                                metadata={"execution_mode": exec_mode},
                             )
-                            exec_result = asyncio.run(
+                            exec_result = _run_coroutine_safely(
                                 agent_instance.execute(
                                     task=task_payload,
                                     context=context_payload,
@@ -832,6 +850,9 @@ class RuntimeOrchestrator(BaseRuntimeOrchestrator):
                             attempt_output = exec_result
                     else:
                         agent_type_key = (selected_agent.agent_type or "research").lower()
+                        exec_mode = context_payload.get("run_mode") or (
+                            step.workflow.context.get("run_mode") if step.workflow and step.workflow.context else None
+                        )
                         agent_instance = AgentFactory.create_agent_instance(
                             agent_type=agent_type_key,
                             agent_id=selected_agent.id,
@@ -839,6 +860,7 @@ class RuntimeOrchestrator(BaseRuntimeOrchestrator):
                             capabilities=selected_agent.capabilities,
                             provider=selected_agent.provider or "mock",
                             model_name=selected_agent.model_name or "mock-model",
+                            metadata={"execution_mode": exec_mode},
                         )
                         f_exec = None
                         if active_fault_injector and selected_agent:
@@ -872,7 +894,7 @@ class RuntimeOrchestrator(BaseRuntimeOrchestrator):
                                 )
                                 exec_result = {"status": "failed", "error": attempt_error}
                         else:
-                            exec_result = asyncio.run(
+                            exec_result = _run_coroutine_safely(
                                 agent_instance.execute(
                                     task=task_payload,
                                     context=context_payload,
@@ -1543,6 +1565,11 @@ class RuntimeOrchestrator(BaseRuntimeOrchestrator):
                 if workflow.status in [WorkflowStatus.COMPLETED.value, WorkflowStatus.FAILED.value]:
                     break
 
+                # Pacing delay between steps in live LLM mode to prevent rate limiter bursts on free tiers
+                wf_ctx = workflow.context or {}
+                if wf_ctx.get("run_mode") == "live":
+                    time.sleep(0.8)
+
         total_duration_ms = round((time.perf_counter() - start_time) * 1000, 2)
         db.refresh(workflow)
 
@@ -1555,6 +1582,7 @@ class RuntimeOrchestrator(BaseRuntimeOrchestrator):
             "duration_ms": total_duration_ms,
             "current_batch": workflow.current_batch,
             "total_batches": workflow.total_batches,
+            "step_results": step_results,
         }
 
 

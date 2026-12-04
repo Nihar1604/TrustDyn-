@@ -1,0 +1,20 @@
+% Provenance Hash: bff66d2ea80aed66 (Derived from EXP-C-RECOVERY across 7 fault conditions)
+\begin{table*}[t]
+\centering
+\caption{Controlled Fault Recovery and Bounded Retry Resilience ($N=35$ fault injection trials across 7 conditions).}
+\label{tab:recovery_benchmark}
+\small
+\begin{tabular}{llcccccc}
+\toprule
+\textbf{Injected Fault Condition} & \textbf{Class} & \textbf{Trials} & \textbf{Recovered} & \textbf{Terminal} & \textbf{Mean Attempts} & \textbf{Latency (ms)} & \textbf{Status} \\
+\midrule
+Agent Execution Failure & Recoverable & 5 & 5 & 0 & 2.0 & 3.61 & \textbf{RECOVERED} \\
+Agent Execution Timeout & Recoverable & 5 & 5 & 0 & 2.0 & 3.60 & \textbf{RECOVERED} \\
+Security Breach Quarantine & Recoverable & 5 & 5 & 0 & 2.0 & 3.60 & \textbf{RECOVERED} \\
+Unhealthy Replacement & Recoverable & 5 & 5 & 0 & 3.0 & 5.40 & \textbf{RECOVERED} \\
+Pool Exhaustion (Static Pool) & Terminal Safe & 5 & 0 & 5 & 1.0 & 1.80 & \textbf{TERMINAL SAFE} \\
+Pool Exhaustion (Dynamic Provision) & Recoverable & 5 & 5 & 0 & 2.0 & 3.60 & \textbf{RECOVERED} \\
+Provisioning Quota Exhaustion & Terminal Safe & 5 & 0 & 5 & 3.0 & 5.40 & \textbf{TERMINAL SAFE} \\
+\bottomrule
+\end{tabular}
+\end{table*}

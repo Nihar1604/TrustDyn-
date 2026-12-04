@@ -12,6 +12,24 @@ class WorkflowCreateRequest(BaseModel):
     task_id: str = Field(..., description="UUID of the parent decomposed task")
 
 
+class WorkflowLaunchRequest(BaseModel):
+    """Request payload to analyze, decompose, plan, and execute a natural-language task end-to-end."""
+
+    title: Optional[str] = Field(None, description="Optional high-level workflow/task title")
+    description: str = Field(..., min_length=3, description="Natural language task description")
+    task_type: Optional[str] = Field(
+        None,
+        description="Optional task category (RESEARCH, CODING, DATA_ANALYSIS, SECURITY, GENERAL, MULTI_DOMAIN)",
+    )
+    priority: Optional[str] = Field("MEDIUM", description="Task scheduling priority: LOW, MEDIUM, HIGH, CRITICAL")
+    complexity: Optional[str] = Field(None, description="Task complexity tier: LOW, MEDIUM, HIGH, CRITICAL")
+    run_mode: Optional[str] = Field("live", description="Execution mode: live (Groq LLM) or mock")
+    max_retries: Optional[int] = Field(2, ge=0, le=5, description="Max dynamic agent replacement retries")
+    enable_consensus_on_critical: Optional[bool] = Field(
+        True, description="Enable multi-agent consensus on CRITICAL steps"
+    )
+
+
 class WorkflowBatchSubtask(BaseModel):
     """Subtask descriptor within an execution plan batch."""
 

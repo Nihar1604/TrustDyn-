@@ -56,11 +56,23 @@ class AgentFactory:
         while maintaining existing specialized mock agent implementations for deterministic testing.
         """
         settings = get_settings()
-        # Route to RealAgentAdapter when real agents are enabled or explicitly requested
+        is_live = (
+            settings.agent_execution_mode == "live"
+            or settings.real_agent_enabled
+            or bool(metadata and metadata.get("execution_mode") == "live")
+        )
+
+        effective_provider = provider
+        effective_model = model_name
+        if is_live and (not effective_provider or effective_provider.lower() in ["mock", "deterministic"]):
+            effective_provider = settings.llm_provider or "groq"
+            effective_model = settings.groq_model if effective_provider == "groq" else settings.llm_model
+
         use_real = (
             agent_type.lower() in ["real", "adapter"]
             or (metadata and metadata.get("use_real_adapter", False))
-            or (settings.real_agent_enabled and provider.lower() not in ["mock", "deterministic"])
+            or (settings.real_agent_enabled and provider.lower() not in ["mock", "deterministic", ""])
+            or is_live
         )
 
         if use_real:
@@ -69,8 +81,8 @@ class AgentFactory:
                 name=name,
                 agent_type=agent_type,
                 capabilities=capabilities,
-                provider=provider,
-                model_name=model_name,
+                provider=effective_provider,
+                model_name=effective_model,
                 metadata=metadata,
             )
 
@@ -87,8 +99,8 @@ class AgentFactory:
             agent_id=agent_id,
             name=name,
             capabilities=capabilities,
-            provider=provider,
-            model_name=model_name,
+            provider=effective_provider,
+            model_name=effective_model,
             metadata=metadata,
         )
 

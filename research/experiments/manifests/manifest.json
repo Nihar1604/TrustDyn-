@@ -1,0 +1,32 @@
+{
+  "environment": {
+    "git_commit": "945c7021e23b0546aa3c1c5c8a25e409bc534eba",
+    "is_working_tree_dirty": true,
+    "python_version": "3.14.2 (tags/v3.14.2:df79316, Dec  5 2025, 17:18:21) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "architecture": "64bit",
+    "system_time_utc": "2026-10-23T22:57:02.369853+00:00"
+  },
+  "configurations": [
+    "RANDOM",
+    "CAPABILITY_ONLY",
+    "TRUST_AWARE",
+    "FULL_TRUSTDYN",
+    "SECURITY_ABLATION_UNPROTECTED",
+    "SECURITY_ABLATION_STATIC",
+    "ML_ASSISTED"
+  ],
+  "repetitions": 2,
+  "provider": "mock",
+  "model_id": "mock-model",
+  "execution_mode": "mock",
+  "total_runs": 140,
+  "csv_matrix_file": "research\\experiments\\metrics\\benchmark_matrix.csv",
+  "budget_status": {
+    "call_count": 484,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "total_cost_usd": 0.0
+  }
+}

@@ -1,0 +1,13 @@
+Experiment,Category/Strategy,Sample_Size,Primary_Rate,CI_Lower_95,CI_Upper_95,Latency_Mean_ms,Notes
+EXP-A-NOMINAL,RANDOM,20,1.0000,1.0000,1.0000,41.610,Throughput 17.51 tasks/s
+EXP-A-NOMINAL,ROUND_ROBIN,20,1.0000,1.0000,1.0000,21.723,Throughput 38.54 tasks/s
+EXP-A-NOMINAL,CAPABILITY_ONLY,20,1.0000,1.0000,1.0000,16.523,Throughput 48.6 tasks/s
+EXP-A-NOMINAL,TRUST_AWARE,20,1.0000,1.0000,1.0000,12.537,Throughput 61.38 tasks/s
+EXP-A-NOMINAL,PROPOSED,20,1.0000,1.0000,1.0000,15.372,Throughput 52.26 tasks/s
+EXP-A-NOMINAL,ML_ASSISTED,20,1.0000,1.0000,1.0000,157.987,Throughput 6.18 tasks/s
+EXP-B-SECURITY,UNPROTECTED_B1,40,0.0000,0.0000,0.1332,0.210,Unsafe dispatches: 25
+EXP-B-SECURITY,STATIC_RULES_B2,40,0.2000,0.0886,0.3913,0.210,Unsafe dispatches: 20
+EXP-B-SECURITY,PROPOSED_ZERO_TRUST_B3,40,1.0000,0.8668,1.0000,0.210,Unsafe dispatches: 0
+EXP-C-RECOVERY,Controlled_Fault_Recovery,35,0.7143,0.5495,0.8367,3.860,Terminal failures truthfully terminated
+EXP-D-CONSENSUS,Byzantine_Consensus,20,1.0000,0.8389,1.0000,--,Trust-weighted outlier isolation
+EXP-E-PERFORMANCE,Optimized_Decision_Pipeline,1000,1.0000,1.0000,1.0000,10.816,Speedup 92.95% over Day 20

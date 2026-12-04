@@ -1,0 +1,18 @@
+% Provenance Hash: bff66d2ea80aed66 (Derived from EXP-D-CONSENSUS across 25 voting sessions)
+\begin{table}[h]
+\centering
+\caption{Multi-Agent Consensus and Byzantine Outlier Isolation Benchmark ($N=25$ voting sessions across 5 scenarios).}
+\label{tab:consensus_byzantine}
+\small
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Consensus Scenario} & \textbf{Committee Size} & \textbf{Corrupted Fraction} & \textbf{Agreement Rate} & \textbf{Byzantine Detected} & \textbf{Outcome} \\
+\midrule
+Unanimous Agreement & 3 & 0.0\% & 100.0\% & -- & \textbf{VERIFIED} \\
+Majority Agreement & 4 & 0.0\% & 100.0\% & -- & \textbf{VERIFIED} \\
+Byzantine Dissenter (1 of 3) & 3 & 33.3\% & 100.0\% & 5 & \textbf{VERIFIED} \\
+Byzantine Dissenter (1 of 5) & 5 & 20.0\% & 100.0\% & 5 & \textbf{VERIFIED} \\
+Byzantine Collusion (2 of 5) & 5 & 40.0\% & 100.0\% & 10 & \textbf{VERIFIED} \\
+\bottomrule
+\end{tabular}
+\end{table}

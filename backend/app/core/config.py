@@ -51,19 +51,33 @@ class Settings(BaseSettings):
                 import psycopg2  # noqa: F401
             except ImportError:
                 return v.replace("postgresql://", "postgresql+psycopg://")
+        elif v.startswith("sqlite:///") and not v.startswith("sqlite:///:memory:"):
+            from pathlib import Path
+
+            rel_name = v.replace("sqlite:///./", "").replace("sqlite:///", "")
+            backend_candidate = Path(__file__).resolve().parent.parent.parent / rel_name
+            if backend_candidate.exists():
+                return f"sqlite:///{backend_candidate.as_posix()}"
         return v
 
     # CORS configuration
     cors_origins: Union[List[str], str] = ["*"]
 
     # Real Agent / LLM Provider Configuration
-    llm_provider: str = "mock"
+    agent_execution_mode: str = "mock"  # "mock" or "live"
+    llm_provider: str = "groq"
     llm_api_key: Optional[str] = None
     llm_api_base: Optional[str] = None
-    llm_model: str = "gpt-4o-mini"
-    llm_timeout_seconds: float = 30.0
+    llm_model: str = "qwen/qwen3.8-27b"
+    llm_timeout_seconds: float = 60.0
     llm_max_retries: int = 2
+    llm_temperature: float = 0.2
     real_agent_enabled: bool = False
+
+    # Groq-Specific Configuration
+    groq_api_key: Optional[str] = None
+    groq_model: str = "qwen/qwen3.8-27b"
+    groq_api_base: str = "https://api.groq.com"
 
     # Machine Learning Predictive Intelligence Configuration
     ml_enabled: bool = True
@@ -90,7 +104,7 @@ class Settings(BaseSettings):
         return ["*"]
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=(".env", "backend/.env"),
         env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore",

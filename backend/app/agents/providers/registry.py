@@ -1,10 +1,12 @@
 """Provider registry and lifecycle resolver."""
 
 import logging
+import os
 from typing import Any, Dict, List, Optional, Type
 
 from app.agents.providers.anthropic_provider import AnthropicProvider
 from app.agents.providers.base import BaseLLMProvider
+from app.agents.providers.groq_provider import GroqProvider
 from app.agents.providers.mock_provider import MockProvider
 from app.agents.providers.openai_provider import OpenAICompatibleProvider
 from app.core.config import get_settings
@@ -20,8 +22,9 @@ class ProviderRegistry:
         "mock": MockProvider,
         "openai": OpenAICompatibleProvider,
         "anthropic": AnthropicProvider,
-        "groq": OpenAICompatibleProvider,
+        "groq": GroqProvider,
         "ollama": OpenAICompatibleProvider,
+        "gemini": OpenAICompatibleProvider,
     }
 
     @classmethod
@@ -43,10 +46,13 @@ class ProviderRegistry:
     ) -> BaseLLMProvider:
         """Resolve a configured provider instance.
 
-        If the requested provider is missing or unconfigured, falls back
-        gracefully to MockProvider when fallback_to_mock is True.
+        If the requested provider is missing or unconfigured:
+        - falls back to MockProvider if fallback_to_mock is True.
+        - raises RuntimeError if fallback_to_mock is False.
         """
         settings = get_settings()
+        # In live execution mode, never silently fall back to mock
+        effective_fallback = fallback_to_mock and settings.agent_execution_mode != "live"
         provider_name = (name or settings.llm_provider or "mock").lower()
 
         # Return registered instance if available
@@ -64,7 +70,7 @@ class ProviderRegistry:
             return inst
 
         if provider_name == "openai":
-            key = kwargs.get("api_key", settings.llm_api_key)
+            key = kwargs.get("api_key") or os.environ.get("OPENAI_API_KEY") or settings.llm_api_key
             inst = OpenAICompatibleProvider(
                 name="openai",
                 model_name=kwargs.get("model_name", settings.llm_model or "gpt-4o-mini"),
@@ -73,22 +79,53 @@ class ProviderRegistry:
                 timeout_seconds=kwargs.get("timeout_seconds", settings.llm_timeout_seconds),
                 max_retries=kwargs.get("max_retries", settings.llm_max_retries),
             )
-            if not inst.is_configured() and fallback_to_mock:
+            if not inst.is_configured():
+                if not effective_fallback:
+                    raise RuntimeError("Provider 'openai' is not configured. Set OPENAI_API_KEY environment variable.")
                 logger.info(f"Provider '{provider_name}' lacks credentials; falling back to MockProvider")
                 return cls.get_provider("mock")
             return inst
 
-        if provider_name == "groq":
-            key = kwargs.get("api_key", settings.llm_api_key)
+        if provider_name == "gemini":
+            key = kwargs.get("api_key") or os.environ.get("GOOGLE_API_KEY") or settings.llm_api_key
             inst = OpenAICompatibleProvider(
-                name="groq",
-                model_name=kwargs.get("model_name", settings.llm_model or "llama-3.1-8b-instant"),
+                name="gemini",
+                model_name=kwargs.get("model_name", "gemini-3.1-flash-lite"),
                 api_key=key,
-                api_base=kwargs.get("api_base", settings.llm_api_base or "https://api.groq.com/openai/v1"),
+                api_base=kwargs.get("api_base", "https://generativelanguage.googleapis.com/v1beta/openai"),
                 timeout_seconds=kwargs.get("timeout_seconds", settings.llm_timeout_seconds),
                 max_retries=kwargs.get("max_retries", settings.llm_max_retries),
             )
-            if not inst.is_configured() and fallback_to_mock:
+            if not inst.is_configured():
+                if not effective_fallback:
+                    raise RuntimeError("Provider 'gemini' is not configured. Set GOOGLE_API_KEY environment variable.")
+                logger.info("Provider 'gemini' lacks credentials; falling back to MockProvider")
+                return cls.get_provider("mock")
+            return inst
+
+        if provider_name == "groq":
+            key = (
+                kwargs.get("api_key")
+                or os.environ.get("GROQ_API_KEY")
+                or os.environ.get("LLM_API_KEY")
+            )
+            if not key and os.environ:
+                key = settings.groq_api_key or settings.llm_api_key
+            model = kwargs.get("model_name") or settings.groq_model or settings.llm_model or "qwen/qwen3.8-27b"
+            base = kwargs.get("api_base") or settings.groq_api_base or settings.llm_api_base or "https://api.groq.com"
+            inst = GroqProvider(
+                name="groq",
+                model_name=model,
+                api_key=key,
+                api_base=base,
+                timeout_seconds=kwargs.get("timeout_seconds", settings.llm_timeout_seconds),
+                max_retries=kwargs.get("max_retries", settings.llm_max_retries),
+                temperature=kwargs.get("temperature", settings.llm_temperature),
+            )
+            if not inst.is_configured():
+                if not effective_fallback:
+                    raise RuntimeError("Provider 'groq' is not configured. Set GROQ_API_KEY environment variable.")
+                logger.info("Provider 'groq' lacks credentials; falling back to MockProvider")
                 return cls.get_provider("mock")
             return inst
 
@@ -104,7 +141,7 @@ class ProviderRegistry:
             return inst
 
         if provider_name == "anthropic":
-            key = kwargs.get("api_key", settings.llm_api_key)
+            key = kwargs.get("api_key") or os.environ.get("ANTHROPIC_API_KEY") or settings.llm_api_key
             inst = AnthropicProvider(
                 name="anthropic",
                 model_name=kwargs.get("model_name", settings.llm_model or "claude-3-5-sonnet-20241022"),
@@ -113,7 +150,11 @@ class ProviderRegistry:
                 timeout_seconds=kwargs.get("timeout_seconds", settings.llm_timeout_seconds),
                 max_retries=kwargs.get("max_retries", settings.llm_max_retries),
             )
-            if not inst.is_configured() and fallback_to_mock:
+            if not inst.is_configured():
+                if not fallback_to_mock:
+                    raise RuntimeError(
+                        "Provider 'anthropic' is not configured. Set ANTHROPIC_API_KEY environment variable."
+                    )
                 return cls.get_provider("mock")
             return inst
 
@@ -133,7 +174,7 @@ class ProviderRegistry:
         """List all supported providers with their active configuration status."""
         settings = get_settings()
         results = []
-        for name in ["mock", "openai", "groq", "ollama", "anthropic"]:
+        for name in ["mock", "openai", "groq", "ollama", "anthropic", "gemini"]:
             try:
                 prov = cls.get_provider(name, fallback_to_mock=False)
                 info = prov.get_info()

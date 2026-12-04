@@ -1,6 +1,14 @@
 import React, { useState, useEffect } from "react";
+import { RefreshCwIcon, DatabaseIcon, RadioIcon, ClockIcon, LogoIcon, CpuIcon } from "./Icons";
 
-export function Header({ systemStatus, onRefresh, isRefreshing, autoRefresh, setAutoRefresh, streamStatus = "connected" }) {
+export function Header({
+  systemStatus,
+  onRefresh,
+  isRefreshing,
+  autoRefresh,
+  setAutoRefresh,
+  streamStatus = "connected",
+}) {
   const [time, setTime] = useState(new Date().toUTCString());
 
   useEffect(() => {
@@ -12,113 +20,97 @@ export function Header({ systemStatus, onRefresh, isRefreshing, autoRefresh, set
 
   const isConnected = systemStatus?.database_connected ?? false;
   const isHealthy = systemStatus?.status === "healthy";
+  const isGroqConfigured = systemStatus?.provider_configured ?? false;
+  const groqModel = systemStatus?.llm_model || "qwen/qwen3.8-27b";
 
   const streamBadgeColors = {
-    connected: "#10b981",
-    reconnecting: "#f59e0b",
-    fallback_polling: "#f97316",
-    connecting: "#38bdf8",
-    disconnected: "#64748b",
+    connected: "var(--accent-emerald)",
+    reconnecting: "var(--accent-amber)",
+    fallback_polling: "var(--accent-amber)",
+    connecting: "var(--accent-cyan)",
+    disconnected: "var(--text-muted)",
   };
 
   const streamBadgeLabels = {
-    connected: "SSE: Live Stream",
-    reconnecting: "SSE: Reconnecting...",
-    fallback_polling: "SSE: Polling Fallback",
-    connecting: "SSE: Connecting",
-    disconnected: "SSE: Offline",
+    connected: "Live Updates: Connected",
+    reconnecting: "Live Updates: Reconnecting",
+    fallback_polling: "Live Updates: Polling",
+    connecting: "Live Updates: Connecting",
+    disconnected: "Live Updates: Offline",
   };
 
   return (
     <header className="header">
       <div className="header-title-group">
+        <div className="header-logo-wrapper">
+          <LogoIcon size={32} />
+        </div>
         <div>
-          <h1 className="header-title">Trust-Aware Multi-Agent Orchestrator</h1>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+            <h1 className="header-title">TrustDyn</h1>
+            <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 500 }}>
+              v{systemStatus?.version || "1.0"}
+            </span>
+          </div>
           <p className="header-subtitle">
-            Autonomous Closed-Loop Multi-Agent Telemetry, Security & Research Validation Dashboard
+            Trust-Aware Multi-Agent Orchestration Platform
           </p>
         </div>
       </div>
 
       <div className="header-actions">
-        {/* SSE Stream status pill */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "0.4rem",
-            padding: "0.35rem 0.65rem",
-            background: "rgba(15, 23, 42, 0.8)",
-            border: "1px solid var(--border)",
-            borderRadius: "0.5rem",
-            fontSize: "0.75rem",
-          }}
-          title={`Server-Sent Events Telemetry Stream Status: ${streamStatus}`}
-        >
-          <span
-            style={{
-              width: "8px",
-              height: "8px",
-              borderRadius: "50%",
-              background: streamBadgeColors[streamStatus] || "#10b981",
-              display: "inline-block",
-              boxShadow: streamStatus === "connected" ? "0 0 8px rgba(16, 185, 129, 0.6)" : "none",
-            }}
-          />
-          <span style={{ fontWeight: 600 }}>{streamBadgeLabels[streamStatus] || "SSE Stream"}</span>
+        {/* Backend & DB status pill */}
+        <div className="header-pill">
+          <DatabaseIcon size={13} color={isConnected ? "var(--accent-emerald)" : "var(--accent-rose)"} />
+          <span>Backend: {isHealthy ? "Operational" : "Degraded"}</span>
+          <span className="pill-divider">|</span>
+          <span style={{ color: isConnected ? "var(--accent-emerald)" : "var(--accent-rose)" }}>
+            DB: {isConnected ? "Connected" : "Disconnected"}
+          </span>
         </div>
 
-        {/* Connectivity status pill */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "0.5rem",
-            padding: "0.35rem 0.75rem",
-            background: "rgba(15, 23, 42, 0.8)",
-            border: "1px solid var(--border)",
-            borderRadius: "0.5rem",
-            fontSize: "0.75rem",
-          }}
-        >
-          <span
-            style={{
-              width: "8px",
-              height: "8px",
-              borderRadius: "50%",
-              background: isConnected ? "#10b981" : "#ef4444",
-              display: "inline-block",
-            }}
-          />
-          <span>DB: {isConnected ? "Connected" : "Disconnected"}</span>
-          <span style={{ color: "var(--text-muted)" }}>|</span>
-          <span>Engine: {isHealthy ? "Healthy" : "Degraded"}</span>
-          {systemStatus?.version && (
+        {/* Groq Provider status pill */}
+        <div className="header-pill" title={`LLM Provider: ${systemStatus?.llm_provider || "Groq"} (${groqModel})`}>
+          <CpuIcon size={13} color={isGroqConfigured ? "var(--accent-cyan)" : "var(--accent-amber)"} />
+          <span>
+            Groq: <strong style={{ color: isGroqConfigured ? "var(--accent-emerald)" : "var(--accent-amber)" }}>
+              {isGroqConfigured ? "Ready" : "Not Configured"}
+            </strong>
+          </span>
+          {isGroqConfigured && (
             <>
-              <span style={{ color: "var(--text-muted)" }}>|</span>
-              <span className="font-mono">v{systemStatus.version}</span>
+              <span className="pill-divider">|</span>
+              <span className="font-mono text-cyan" style={{ fontSize: "0.7rem" }}>
+                {groqModel.split("/").pop()}
+              </span>
             </>
           )}
         </div>
 
-        {/* Auto-refresh toggle */}
-        <label
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "0.35rem",
-            fontSize: "0.75rem",
-            color: "var(--text-secondary)",
-            cursor: "pointer",
-          }}
+        {/* Live SSE Stream status pill */}
+        <div
+          className="header-pill"
+          title={`Telemetry Stream Status: ${streamStatus}`}
         >
+          <span
+            className="status-dot-pulse"
+            style={{
+              background: streamBadgeColors[streamStatus] || "var(--accent-emerald)",
+              boxShadow: streamStatus === "connected" ? "0 0 8px rgba(16, 185, 129, 0.7)" : "none",
+            }}
+          />
+          <RadioIcon size={13} color="var(--text-muted)" />
+          <span style={{ fontWeight: 600 }}>{streamBadgeLabels[streamStatus] || "Live Updates"}</span>
+        </div>
+
+        {/* Auto-refresh toggle */}
+        <label className="header-toggle">
           <input
             type="checkbox"
             checked={autoRefresh}
             onChange={(e) => setAutoRefresh(e.target.checked)}
-            style={{ accentColor: "var(--accent-cyan)" }}
           />
-          Live 15s
+          <span>Auto-refresh (15s)</span>
         </label>
 
         {/* Manual Refresh Button */}
@@ -128,12 +120,17 @@ export function Header({ systemStatus, onRefresh, isRefreshing, autoRefresh, set
           disabled={isRefreshing}
           title="Manually fetch latest data from backend"
         >
-          {isRefreshing ? "Refreshing..." : "↻ Refresh"}
+          <RefreshCwIcon size={13} className={isRefreshing ? "spin-icon" : ""} />
+          <span>{isRefreshing ? "Refreshing..." : "Refresh"}</span>
         </button>
 
-        <span className="font-mono" style={{ fontSize: "0.7rem", color: "var(--text-muted)" }}>
-          {time.slice(17, 25)} UTC
-        </span>
+        {/* UTC Clock */}
+        <div className="header-clock">
+          <ClockIcon size={12} color="var(--text-muted)" />
+          <span className="font-mono">
+            {time.slice(17, 25)} UTC
+          </span>
+        </div>
       </div>
     </header>
   );

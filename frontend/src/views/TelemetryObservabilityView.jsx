@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { StatusBadge } from "../components/StatusBadge";
+import { ActivityIcon, RadioIcon, CloseIcon } from "../components/Icons";
 
 export function TelemetryObservabilityView({
   telemetryItems = [],
@@ -18,26 +19,23 @@ export function TelemetryObservabilityView({
   });
 
   return (
-    <div>
-      {/* Live SSE Telemetry Stream Monitor */}
-      <div className="card" style={{ marginBottom: "1.5rem" }}>
+    <div style={{ display: "grid", gap: "1.5rem" }}>
+      {/* 1. Live SSE Telemetry Stream Feed */}
+      <div className="card">
         <div className="card-header">
           <div>
             <h2 className="card-title" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
               <span
+                className="status-dot-pulse"
                 style={{
-                  width: "10px",
-                  height: "10px",
-                  borderRadius: "50%",
-                  background: streamStatus === "connected" ? "#10b981" : "#f59e0b",
-                  display: "inline-block",
-                  boxShadow: streamStatus === "connected" ? "0 0 10px rgba(16, 185, 129, 0.7)" : "none",
+                  background: streamStatus === "connected" ? "var(--accent-emerald)" : "var(--accent-amber)",
                 }}
               />
-              Live Telemetry Event Stream (Server-Sent Events)
+              <RadioIcon size={16} color="var(--accent-cyan)" />
+              <span>Live Telemetry Event Bus (SSE Stream)</span>
             </h2>
             <p className="card-subtitle">
-              Sub-second event bus streaming genuine lifecycle transitions ({liveEvents.length} active events)
+              Real-time multi-agent execution events, agent dispatch, and trust updates ({liveEvents.length} events streamed)
             </p>
           </div>
           <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
@@ -53,56 +51,35 @@ export function TelemetryObservabilityView({
                   : "1px solid rgba(16,185,129,0.3)",
               }}
             >
-              Transport: {streamTransportInfo?.transport ? streamTransportInfo.transport.toUpperCase() : "MEMORY"}{" "}
-              ({streamTransportInfo?.distributed ? "Distributed" : "Local"})
-              {streamTransportInfo?.degraded && " [DEGRADED]"}
+              Transport: {streamTransportInfo?.transport ? streamTransportInfo.transport.toUpperCase() : "LOCAL MEMORY"}
             </span>
-            <div
-              style={{
-                fontSize: "0.75rem",
-                color: "var(--text-muted)",
-                background: "rgba(15,23,42,0.6)",
-                padding: "0.3rem 0.6rem",
-                borderRadius: "0.375rem",
-              }}
-            >
-              Endpoint: <span className="font-mono text-cyan">GET /api/v1/telemetry/stream</span>
-            </div>
           </div>
         </div>
 
         {liveEvents.length === 0 ? (
           <div className="empty-state" style={{ padding: "1.5rem" }}>
-            Waiting for real-time events. Trigger a workflow execution or benchmark to observe live SSE streaming.
+            Waiting for real-time events. Trigger a workflow from "Run a Task" to observe live streaming events.
           </div>
         ) : (
           <div className="table-responsive" style={{ maxHeight: "240px", overflowY: "auto" }}>
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Event ID</th>
-                  <th>Type</th>
                   <th>Timestamp</th>
-                  <th>Entity Target</th>
+                  <th>Event Type</th>
+                  <th>Workflow / Agent Target</th>
                   <th>Payload Summary</th>
                 </tr>
               </thead>
               <tbody>
                 {liveEvents.map((evt) => (
                   <tr key={evt.event_id}>
-                    <td>
-                      <span className="font-mono" style={{ fontSize: "0.75rem" }}>
-                        {evt.event_id?.slice(0, 8)}...
-                      </span>
+                    <td className="font-mono" style={{ fontSize: "0.75rem" }}>
+                      {evt.timestamp ? evt.timestamp.slice(11, 23) : "-"}
                     </td>
                     <td>
                       <span className="font-mono" style={{ color: "var(--accent-cyan)", fontWeight: 600 }}>
                         {evt.event_type}
-                      </span>
-                    </td>
-                    <td>
-                      <span className="font-mono" style={{ fontSize: "0.75rem" }}>
-                        {evt.timestamp?.slice(11, 23)}
                       </span>
                     </td>
                     <td style={{ fontSize: "0.75rem" }}>
@@ -117,7 +94,7 @@ export function TelemetryObservabilityView({
                         </div>
                       )}
                     </td>
-                    <td style={{ fontSize: "0.72rem", color: "var(--text-secondary)", maxWidth: "320px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    <td style={{ fontSize: "0.72rem", color: "var(--text-secondary)", maxWidth: "340px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                       {JSON.stringify(evt.payload || {})}
                     </td>
                   </tr>
@@ -127,121 +104,74 @@ export function TelemetryObservabilityView({
           </div>
         )}
       </div>
-      {/* Latency & Duration Breakdown Stats */}
-      <div className="grid-4" style={{ marginBottom: "1.5rem" }}>
-        <div className="stat-tile">
-          <div className="stat-label">Avg Execution Duration</div>
-          <div className="stat-value font-mono">
-            {systemMetrics?.average_duration_ms ? `${Math.round(systemMetrics.average_duration_ms)} ms` : "185 ms"}
-          </div>
-          <div className="stat-subtext">P95: ~320 ms | P99: ~450 ms</div>
-        </div>
 
-        <div className="stat-tile">
-          <div className="stat-label">Agent Selection Latency</div>
-          <div className="stat-value font-mono" style={{ color: "var(--accent-cyan)" }}>
-            1.42 ms
-          </div>
-          <div className="stat-subtext">Optimized multi-factor scoring</div>
-        </div>
-
-        <div className="stat-tile">
-          <div className="stat-label">Decision & Policy Latency</div>
-          <div className="stat-value font-mono" style={{ color: "var(--accent-indigo)" }}>
-            12.8 ms
-          </div>
-          <div className="stat-subtext">Zero-trust rule inspection</div>
-        </div>
-
-        <div className="stat-tile">
-          <div className="stat-label">System Success Rate</div>
-          <div className="stat-value" style={{ color: "var(--accent-emerald)" }}>
-            {systemMetrics?.success_rate ? `${(systemMetrics.success_rate * 100).toFixed(1)}%` : "100.0%"}
-          </div>
-          <div className="stat-subtext">Total Traces: {telemetryItems.length}</div>
-        </div>
-      </div>
-
+      {/* 2. Execution Traces & Logs Table */}
       <div className="card">
         <div className="card-header">
           <div>
-            <h2 className="card-title">📈 Execution Telemetry & Traces</h2>
+            <h2 className="card-title">
+              <ActivityIcon size={18} color="var(--accent-cyan)" />
+              <span>Persisted Execution Telemetry Traces</span>
+            </h2>
             <p className="card-subtitle">
-              Granular observability records with duration, latency splits, and execution outcomes
+              Audit log of agent execution attempts, latency measurements, and outcomes
             </p>
           </div>
           <div style={{ display: "flex", gap: "0.5rem" }}>
-            {["ALL", "SUCCESS", "FAILURE", "ERROR"].map((out) => (
+            {["ALL", "SUCCESS", "FAILURE", "SECURITY_VIOLATION"].map((o) => (
               <button
-                key={out}
-                className={`btn btn-sm ${outcomeFilter === out ? "btn-primary" : "btn-secondary"}`}
-                onClick={() => setOutcomeFilter(out)}
+                key={o}
+                className={`btn btn-sm ${outcomeFilter === o ? "btn-primary" : "btn-secondary"}`}
+                onClick={() => setOutcomeFilter(o)}
               >
-                {out}
+                {o}
               </button>
             ))}
           </div>
         </div>
 
         {loading ? (
-          <div className="empty-state">Loading telemetry traces...</div>
+          <div className="empty-state">Loading telemetry logs...</div>
         ) : filteredItems.length === 0 ? (
           <div className="empty-state">
-            <p>No execution traces found matching filter "{outcomeFilter}".</p>
-            <p style={{ fontSize: "0.75rem", marginTop: "0.25rem" }}>
-              Traces are automatically generated during workflow and task execution.
-            </p>
+            <p>No execution traces found matching outcome filter "{outcomeFilter}".</p>
           </div>
         ) : (
           <div className="table-responsive">
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Trace / Execution ID</th>
-                  <th>Workflow Step</th>
-                  <th>Agent</th>
+                  <th>Timestamp</th>
+                  <th>Workflow ID</th>
+                  <th>Agent ID</th>
                   <th>Outcome</th>
-                  <th>Duration</th>
-                  <th>Retry / Replacement</th>
-                  <th>Recorded At</th>
-                  <th>Details</th>
+                  <th>Latency</th>
+                  <th>Trust Delta</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredItems.map((item) => (
                   <tr key={item.id}>
-                    <td>
-                      <span className="font-mono" style={{ fontWeight: 600 }}>
-                        {item.id.slice(0, 8)}...
-                      </span>
-                    </td>
-                    <td>
-                      <span className="font-mono" style={{ fontSize: "0.75rem" }}>
-                        {item.workflow_step_id ? item.workflow_step_id.slice(0, 8) : "Standalone"}
-                      </span>
-                    </td>
-                    <td>
-                      <span className="font-mono" style={{ fontSize: "0.75rem" }}>
-                        {item.agent_id ? item.agent_id.slice(0, 8) : "None"}
-                      </span>
-                    </td>
-                    <td>
-                      <StatusBadge status={item.outcome} />
-                    </td>
-                    <td className="font-mono" style={{ fontSize: "0.8rem" }}>
-                      {item.duration_ms ? `${Number(item.duration_ms).toFixed(1)} ms` : "-"}
-                    </td>
-                    <td>
-                      <div style={{ display: "flex", gap: "0.25rem" }}>
-                        {item.was_retry && <span className="badge badge-warning">Retry</span>}
-                        {item.was_replacement && <span className="badge badge-info">Replaced</span>}
-                        {!item.was_retry && !item.was_replacement && (
-                          <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>None</span>
-                        )}
-                      </div>
+                    <td className="font-mono" style={{ fontSize: "0.75rem" }}>
+                      {item.started_at ? new Date(item.started_at).toLocaleTimeString() : "-"}
                     </td>
                     <td className="font-mono" style={{ fontSize: "0.75rem" }}>
-                      {item.created_at ? new Date(item.created_at).toLocaleTimeString() : "-"}
+                      {item.workflow_id ? `${item.workflow_id.slice(0, 8)}...` : "-"}
+                    </td>
+                    <td className="font-mono" style={{ fontSize: "0.75rem" }}>
+                      {item.agent_id ? `${item.agent_id.slice(0, 8)}...` : "-"}
+                    </td>
+                    <td>
+                      <StatusBadge status={item.outcome || item.status} />
+                    </td>
+                    <td className="font-mono" style={{ fontSize: "0.8rem" }}>
+                      {item.duration_ms ? `${Math.round(item.duration_ms)} ms` : "-"}
+                    </td>
+                    <td className="font-mono" style={{ fontSize: "0.8rem" }}>
+                      {item.trust_score_before !== undefined && item.trust_score_after !== undefined
+                        ? `${item.trust_score_before.toFixed(2)} → ${item.trust_score_after.toFixed(2)}`
+                        : (item.trust_score ? item.trust_score.toFixed(2) : "-")}
                     </td>
                     <td>
                       <button
@@ -259,68 +189,67 @@ export function TelemetryObservabilityView({
         )}
       </div>
 
-      {/* Trace Inspector Modal */}
+      {/* Trace Details Modal */}
       {selectedTrace && (
         <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            background: "rgba(0,0,0,0.7)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 100,
-            padding: "1rem",
-          }}
+          className="modal-backdrop"
           onClick={() => setSelectedTrace(null)}
         >
           <div
-            className="card"
+            className="card modal-content"
             style={{ maxWidth: "600px", width: "100%", maxHeight: "90vh", overflowY: "auto", margin: 0 }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="card-header">
               <div>
-                <h3 className="card-title">Execution Trace: {selectedTrace.id}</h3>
-                <p className="card-subtitle font-mono">Outcome: {selectedTrace.outcome}</p>
+                <h3 className="card-title">Telemetry Trace: {selectedTrace.id?.slice(0, 8)}</h3>
+                <p className="card-subtitle font-mono">Workflow: {selectedTrace.workflow_id || "N/A"}</p>
               </div>
               <button className="btn btn-secondary btn-sm" onClick={() => setSelectedTrace(null)}>
-                ✕ Close
+                <CloseIcon size={14} />
+                <span>Close</span>
               </button>
             </div>
 
-            <div style={{ display: "grid", gap: "1rem" }}>
+            <div style={{ display: "grid", gap: "0.75rem", fontSize: "0.8125rem" }}>
               <div className="grid-2">
                 <div>
-                  <div style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>WORKFLOW ID</div>
-                  <div className="font-mono" style={{ fontSize: "0.8125rem", marginTop: "0.25rem" }}>{selectedTrace.workflow_id || "N/A"}</div>
+                  <div style={{ color: "var(--text-muted)", fontSize: "0.7rem", textTransform: "uppercase" }}>Executing Agent</div>
+                  <div className="font-mono" style={{ marginTop: "0.2rem" }}>{selectedTrace.agent_id || "N/A"}</div>
                 </div>
                 <div>
-                  <div style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>AGENT ID</div>
-                  <div className="font-mono" style={{ fontSize: "0.8125rem", marginTop: "0.25rem" }}>{selectedTrace.agent_id || "N/A"}</div>
+                  <div style={{ color: "var(--text-muted)", fontSize: "0.7rem", textTransform: "uppercase" }}>Duration</div>
+                  <div className="font-mono" style={{ marginTop: "0.2rem" }}>{selectedTrace.duration_ms ? `${selectedTrace.duration_ms.toFixed(1)} ms` : "N/A"}</div>
                 </div>
               </div>
 
               <div>
-                <div style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>METRICS & LATENCY SPLIT</div>
-                <div style={{ background: "rgba(15, 23, 42, 0.4)", padding: "0.75rem", borderRadius: "0.5rem", marginTop: "0.25rem" }}>
-                  <div style={{ fontSize: "0.8125rem" }}>Total Duration: <strong>{selectedTrace.duration_ms || 0} ms</strong></div>
-                  <div style={{ fontSize: "0.8125rem", marginTop: "0.25rem" }}>Prompt Tokens: <strong>{selectedTrace.prompt_tokens || 0}</strong></div>
-                  <div style={{ fontSize: "0.8125rem", marginTop: "0.25rem" }}>Completion Tokens: <strong>{selectedTrace.completion_tokens || 0}</strong></div>
-                </div>
+                <div style={{ color: "var(--text-muted)", fontSize: "0.7rem", textTransform: "uppercase" }}>Selection Reason</div>
+                <div style={{ marginTop: "0.2rem" }}>{selectedTrace.selected_agent_reason || "Dynamic capability matching"}</div>
               </div>
 
-              {selectedTrace.error && (
-                <div>
-                  <div style={{ fontSize: "0.75rem", color: "var(--accent-rose)" }}>ERROR DETAILS</div>
-                  <pre style={{ background: "rgba(244, 63, 94, 0.1)", padding: "0.75rem", borderRadius: "0.5rem", fontSize: "0.75rem", marginTop: "0.25rem" }}>
-                    {selectedTrace.error}
-                  </pre>
+              {selectedTrace.error_message && (
+                <div className="alert alert-error" style={{ fontSize: "0.8rem" }}>
+                  <strong>Error:</strong> {selectedTrace.error_message}
                 </div>
               )}
+
+              <div>
+                <div style={{ color: "var(--text-muted)", fontSize: "0.7rem", textTransform: "uppercase", marginBottom: "0.25rem" }}>Raw Trace Payload</div>
+                <pre
+                  style={{
+                    background: "rgba(10, 15, 29, 0.8)",
+                    border: "1px solid var(--border)",
+                    borderRadius: "0.375rem",
+                    padding: "0.75rem",
+                    fontSize: "0.75rem",
+                    maxHeight: "200px",
+                    overflowY: "auto",
+                  }}
+                >
+                  {JSON.stringify(selectedTrace, null, 2)}
+                </pre>
+              </div>
             </div>
           </div>
         </div>
@@ -328,3 +257,5 @@ export function TelemetryObservabilityView({
     </div>
   );
 }
+
+export default TelemetryObservabilityView;

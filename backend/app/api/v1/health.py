@@ -129,6 +129,10 @@ async def get_system_status(db: Session = Depends(get_db)):
                 "completed_workflows": 0,
                 "failed_workflows": 0,
                 "recent_failures": 0,
+                "execution_mode": settings.agent_execution_mode,
+                "llm_provider": settings.llm_provider,
+                "llm_model": settings.groq_model if settings.llm_provider == "groq" else settings.llm_model,
+                "provider_configured": False,
                 "ml_readiness": {"enabled": settings.ml_enabled, "status": "unavailable"},
                 "timestamp": now.isoformat(),
             },
@@ -208,6 +212,18 @@ async def get_system_status(db: Session = Depends(get_db)):
         ml_info["registered_models"] = []
         ml_info["model_count"] = 0
 
+    active_prov = (settings.llm_provider or "groq").lower()
+    active_model = settings.groq_model if active_prov == "groq" else settings.llm_model
+    is_prov_configured = (
+        bool(
+            settings.groq_api_key
+            and settings.groq_api_key.strip()
+            and not settings.groq_api_key.startswith("gsk_YourGroq")
+        )
+        if active_prov == "groq"
+        else bool(settings.llm_api_key and settings.llm_api_key.strip())
+    )
+
     return SystemStatusResponse(
         status="healthy",
         service=settings.app_name,
@@ -229,6 +245,10 @@ async def get_system_status(db: Session = Depends(get_db)):
         completed_workflows=completed_workflows,
         failed_workflows=failed_workflows,
         recent_failures=recent_failures,
+        execution_mode=settings.agent_execution_mode,
+        llm_provider=active_prov,
+        llm_model=active_model,
+        provider_configured=is_prov_configured,
         ml_readiness=ml_info,
         timestamp=now,
     )

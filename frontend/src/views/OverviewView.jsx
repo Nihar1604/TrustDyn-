@@ -1,207 +1,281 @@
-import React, { useState } from "react";
-import { StatusBadge } from "../components/StatusBadge";
-import { api } from "../api/client";
+import React from "react";
+import { StatusBadge, SecurityBadge } from "../components/StatusBadge";
+import {
+  PlayIcon,
+  CpuIcon,
+  BotIcon,
+  WorkflowIcon,
+  ShieldIcon,
+  CheckCircleIcon,
+  AlertCircleIcon,
+} from "../components/Icons";
 
-export function OverviewView({ systemStatus, latestBenchmark, onRefresh }) {
-  const [demoState, setDemoState] = useState({ loading: false, result: null, error: null });
+export function OverviewView({
+  systemStatus,
+  workflows = [],
+  agents = [],
+  securityEvents = [],
+  onNavigateToRunTask,
+  onNavigateToWorkflow,
+}) {
+  const isDbConnected = systemStatus?.database_connected ?? false;
+  const isEngineHealthy = systemStatus?.status === "healthy";
+  const isGroqReady = systemStatus?.provider_configured ?? false;
+  const groqModel = systemStatus?.llm_model || "qwen/qwen3.8-27b";
 
-  const handleRunDemo = async () => {
-    setDemoState({ loading: true, result: null, error: null });
-    try {
-      // 1. Create task
-      const task = await api.createTask({
-        title: "Autonomous Systematic Literature Synthesis & Model Verification",
-        description: "Benchmark workflow decomposing literature review, data extraction, and consensus validation.",
-        category: "RESEARCH",
-        complexity: "MEDIUM",
-        required_capabilities: ["research", "data_extraction"],
-        context: { dataset_size: 50, run_mode: "mock" },
-      });
+  // Derive actual agent fleet metrics from agents array
+  const totalAgents = agents.length;
+  const availableAgents = agents.filter(
+    (a) => a.availability === "AVAILABLE" && a.security_status !== "BLOCKED" && a.security_status !== "COMPROMISED"
+  ).length;
+  const busyAgents = agents.filter((a) => a.availability === "BUSY").length;
+  const isolatedAgents = agents.filter(
+    (a) => a.security_status === "BLOCKED" || a.security_status === "COMPROMISED" || a.availability === "QUARANTINED"
+  ).length;
 
-      // 2. Decompose task
-      const decomposed = await api.decomposeTask(task.id);
+  // Derive workflow metrics from workflows array
+  const runningWorkflows = workflows.filter((w) => w.status === "RUNNING").length;
+  const completedWorkflows = workflows.filter((w) => w.status === "COMPLETED").length;
+  const failedWorkflows = workflows.filter((w) => w.status === "FAILED").length;
+  const recentWorkflows = workflows.slice(0, 5);
 
-      // 3. Create workflow
-      const workflow = await api.createWorkflow(task.id);
-
-      // 4. Start workflow
-      const started = await api.startWorkflow(workflow.id);
-
-      setDemoState({
-        loading: false,
-        result: {
-          taskId: task.id,
-          subtasksCount: decomposed.subtasks?.length || 0,
-          workflowId: workflow.id,
-          status: started.status,
-        },
-        error: null,
-      });
-
-      if (onRefresh) onRefresh();
-    } catch (err) {
-      setDemoState({ loading: false, result: null, error: err.message || "Failed to launch sample workflow" });
-    }
-  };
-
-  const agents = systemStatus?.agents || {
-    total: 0,
-    active: 0,
-    available: 0,
-    busy: 0,
-    inactive: 0,
-    quarantined: 0,
-  };
+  // Recent security alerts (High / Critical)
+  const recentSecurityAlerts = securityEvents.slice(0, 5);
 
   return (
-    <div>
-      {/* Platform Summary Metrics */}
-      <div className="grid-4" style={{ marginBottom: "1.5rem" }}>
+    <div style={{ display: "grid", gap: "1.5rem" }}>
+      {/* 1. Operational KPI Tiles */}
+      <div className="grid-4">
+        {/* System Health */}
         <div className="stat-tile">
-          <div className="stat-label">Platform Readiness</div>
+          <div className="stat-label">System Health</div>
           <div className="stat-value">
-            <span style={{ color: systemStatus?.database_connected ? "var(--accent-emerald)" : "var(--accent-rose)" }}>
-              {systemStatus?.database_connected ? "OPERATIONAL" : "DEGRADED"}
+            <span style={{ color: isDbConnected && isEngineHealthy ? "var(--accent-emerald)" : "var(--accent-rose)" }}>
+              {isDbConnected && isEngineHealthy ? "OPERATIONAL" : "DEGRADED"}
             </span>
           </div>
           <div className="stat-subtext">
-            DB: {systemStatus?.database_dialect || "SQLAlchemy"} | Latency: ~1.2ms
+            DB: {systemStatus?.database_dialect?.toUpperCase() || "SQLITE"} | Engine: {isEngineHealthy ? "Healthy" : "Degraded"}
           </div>
         </div>
 
+        {/* Groq LLM Engine */}
+        <div className="stat-tile">
+          <div className="stat-label">Groq LLM Engine</div>
+          <div className="stat-value">
+            <span style={{ color: isGroqReady ? "var(--accent-cyan)" : "var(--accent-amber)" }}>
+              {isGroqReady ? "GROQ READY" : "UNCONFIGURED"}
+            </span>
+          </div>
+          <div className="stat-subtext font-mono">
+            {groqModel.split("/").pop()}
+          </div>
+        </div>
+
+        {/* Agent Fleet */}
         <div className="stat-tile">
           <div className="stat-label">Agent Fleet</div>
           <div className="stat-value">
-            <span>{agents.total}</span>
-            <span style={{ fontSize: "0.875rem", color: "var(--accent-emerald)" }}>
-              ({agents.available} available)
+            <span>{totalAgents}</span>
+            <span style={{ fontSize: "0.875rem", color: "var(--accent-emerald)", marginLeft: "0.35rem" }}>
+              ({availableAgents} available)
             </span>
           </div>
           <div className="stat-subtext">
-            {agents.busy} busy | {agents.quarantined} quarantined
+            {busyAgents} busy | {isolatedAgents} isolated
           </div>
         </div>
 
+        {/* Orchestrated Workflows */}
         <div className="stat-tile">
-          <div className="stat-label">Orchestration Workflows</div>
+          <div className="stat-label">Orchestrated Workflows</div>
           <div className="stat-value">
-            <span>{systemStatus?.active_workflows ?? 0}</span>
-            <span style={{ fontSize: "0.875rem", color: "var(--text-secondary)" }}>
-              / {systemStatus?.total_workflows ?? 0} total
-            </span>
+            <span>{runningWorkflows} Active</span>
           </div>
           <div className="stat-subtext">
-            Tasks Processed: {systemStatus?.total_tasks ?? 0}
-          </div>
-        </div>
-
-        <div className="stat-tile">
-          <div className="stat-label">ML Readiness & Security</div>
-          <div className="stat-value">
-            <span style={{ color: systemStatus?.ml_model_registry?.is_ready ? "var(--accent-cyan)" : "var(--accent-amber)" }}>
-              {systemStatus?.ml_model_registry?.is_ready ? "TRAINED" : "HEURISTIC"}
-            </span>
-          </div>
-          <div className="stat-subtext">
-            Security Block Rate: 100.0% (8/8 vectors)
+            {completedWorkflows} completed | {failedWorkflows} failed ({workflows.length} total)
           </div>
         </div>
       </div>
 
-      <div className="grid-2">
-        {/* Live Execution Runner Demonstration */}
-        <div className="card">
-          <div className="card-header">
-            <div>
-              <h2 className="card-title">🚀 Interactive Demonstration Runner</h2>
-              <p className="card-subtitle">
-                Trigger a complete end-to-end task decomposition, DAG generation, and workflow execution
-              </p>
+      {/* 2. Prominent Action Banner: Run a Task */}
+      <div
+        className="card"
+        style={{
+          border: "1px solid var(--accent-cyan)",
+          background: "linear-gradient(135deg, rgba(6, 182, 212, 0.08) 0%, rgba(15, 23, 42, 0.9) 100%)",
+        }}
+      >
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem" }}>
+          <div>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.4rem" }}>
+              <span className="badge badge-info">ORCHESTRATION PIPELINE</span>
+              <span className="badge badge-success">LIVE INFERENCE</span>
             </div>
+            <h2 style={{ fontSize: "1.25rem", fontWeight: 700, margin: 0, color: "var(--text-primary)" }}>
+              Launch an Autonomous Multi-Agent Workflow
+            </h2>
+            <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)", marginTop: "0.35rem", maxWidth: "680px" }}>
+              Submit any natural-language objective. TrustDyn decomposes tasks into dependency DAGs, dynamically assigns specialized agents using Bayesian trust scoring, and enforces zero-trust security checks at runtime.
+            </p>
           </div>
 
-          <div style={{ padding: "0.5rem 0" }}>
-            <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)", marginBottom: "1rem" }}>
-              Submit a deterministic multi-agent research workflow utilizing mock agents (zero API keys required).
-              This invokes task decomposition, topological batch planning, and initial step scheduling.
-            </p>
-
+          <div>
             <button
+              type="button"
               className="btn btn-primary"
-              onClick={handleRunDemo}
-              disabled={demoState.loading}
+              onClick={onNavigateToRunTask}
+              style={{ padding: "0.75rem 1.5rem", fontSize: "0.95rem", display: "flex", alignItems: "center", gap: "0.5rem" }}
             >
-              {demoState.loading ? "Executing Pipeline..." : "⚡ Launch Sample Task & Workflow"}
+              <PlayIcon size={16} />
+              <span>Run a Task</span>
             </button>
-
-            {demoState.result && (
-              <div className="alert alert-info" style={{ marginTop: "1rem" }}>
-                <div>
-                  <strong>✓ Workflow Successfully Scheduled!</strong>
-                  <div className="font-mono" style={{ fontSize: "0.75rem", marginTop: "0.25rem" }}>
-                    Workflow ID: {demoState.result.workflowId} | Subtasks: {demoState.result.subtasksCount} | Status: {demoState.result.status}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {demoState.error && (
-              <div className="alert alert-error" style={{ marginTop: "1rem" }}>
-                <span>⚠ Error: {demoState.error}</span>
-              </div>
-            )}
           </div>
         </div>
+      </div>
 
-        {/* Latest Benchmark & Empirical Research Summary */}
+      {/* 3. Operational Overview Grid */}
+      <div className="grid-2">
+        {/* Recent Workflows */}
         <div className="card">
           <div className="card-header">
             <div>
-              <h2 className="card-title">🔬 Empirical Research Evaluation Snapshot</h2>
-              <p className="card-subtitle">
-                Hypotheses verification and comparative performance metrics
-              </p>
+              <h3 className="card-title" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                <WorkflowIcon size={16} color="var(--accent-cyan)" />
+                <span>Recent Workflows</span>
+              </h3>
+              <p className="card-subtitle">Last executed multi-agent workflows</p>
             </div>
+            <span className="font-mono text-cyan" style={{ fontSize: "0.75rem" }}>
+              {workflows.length} total
+            </span>
           </div>
 
-          {latestBenchmark ? (
-            <div>
-              <div className="grid-2" style={{ gap: "0.75rem", marginBottom: "1rem" }}>
-                <div style={{ background: "rgba(15, 23, 42, 0.4)", padding: "0.75rem", borderRadius: "0.5rem", border: "1px solid var(--border)" }}>
-                  <div style={{ fontSize: "0.7rem", color: "var(--text-muted)", textTransform: "uppercase" }}>Proposed vs Random Success</div>
-                  <div style={{ fontSize: "1.25rem", fontWeight: 700, color: "var(--accent-emerald)", marginTop: "0.25rem" }}>
-                    +30.0% Absolute
-                  </div>
-                  <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)" }}>
-                    100.0% vs 70.0% (p &lt; 0.001)
-                  </div>
-                </div>
-
-                <div style={{ background: "rgba(15, 23, 42, 0.4)", padding: "0.75rem", borderRadius: "0.5rem", border: "1px solid var(--border)" }}>
-                  <div style={{ fontSize: "0.7rem", color: "var(--text-muted)", textTransform: "uppercase" }}>Runtime Security Enforcement</div>
-                  <div style={{ fontSize: "1.25rem", fontWeight: 700, color: "var(--accent-cyan)", marginTop: "0.25rem" }}>
-                    100.0% Blocked
-                  </div>
-                  <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)" }}>
-                    8/8 threat vectors neutralized
-                  </div>
-                </div>
-              </div>
-
-              <div style={{ fontSize: "0.8125rem", color: "var(--text-secondary)", lineHeight: 1.6 }}>
-                <strong>Validated Hypotheses:</strong>
-                <ul style={{ paddingLeft: "1.25rem", marginTop: "0.25rem" }}>
-                  <li><strong>H1 (Task Success):</strong> Statistically significant improvement over non-trust baselines.</li>
-                  <li><strong>H2 (Zero-Trust Security):</strong> 100% containment of injection and leakage attacks.</li>
-                  <li><strong>H3 (Self-Healing Recovery):</strong> Bounded agent replacement under simulated failures.</li>
-                </ul>
-              </div>
+          {recentWorkflows.length === 0 ? (
+            <div className="empty-state" style={{ padding: "2rem 1rem" }}>
+              <p>No workflows have been executed yet.</p>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={onNavigateToRunTask}
+                style={{ marginTop: "0.75rem" }}
+              >
+                Launch your first task
+              </button>
             </div>
           ) : (
-            <div className="empty-state">Loading empirical evaluation metrics...</div>
+            <div className="table-responsive">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Workflow ID</th>
+                    <th>Status</th>
+                    <th>Steps</th>
+                    <th>Created At</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recentWorkflows.map((wf) => {
+                    const steps = wf.steps || [];
+                    const completed = steps.filter((s) => s.status === "COMPLETED").length;
+                    return (
+                      <tr key={wf.id}>
+                        <td>
+                          <span className="font-mono" style={{ fontWeight: 600 }}>
+                            {wf.id.slice(0, 8)}...
+                          </span>
+                        </td>
+                        <td>
+                          <StatusBadge status={wf.status} />
+                        </td>
+                        <td className="font-mono" style={{ fontSize: "0.75rem" }}>
+                          {completed}/{steps.length}
+                        </td>
+                        <td className="font-mono" style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
+                          {wf.created_at ? new Date(wf.created_at).toLocaleTimeString() : "-"}
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => onNavigateToWorkflow && onNavigateToWorkflow(wf.id)}
+                          >
+                            Inspect
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+
+        {/* Security & Fleet Isolation Status */}
+        <div className="card">
+          <div className="card-header">
+            <div>
+              <h3 className="card-title" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                <ShieldIcon size={16} color="var(--accent-emerald)" />
+                <span>Security & Isolation Status</span>
+              </h3>
+              <p className="card-subtitle">Active security guardrails and quarantine enforcement</p>
+            </div>
+            <span
+              className={`badge ${isolatedAgents > 0 ? "badge-warning" : "badge-success"}`}
+            >
+              {isolatedAgents} Isolated Agents
+            </span>
+          </div>
+
+          {recentSecurityAlerts.length === 0 ? (
+            <div className="empty-state" style={{ padding: "2rem 1rem" }}>
+              <CheckCircleIcon size={24} color="var(--accent-emerald)" />
+              <p style={{ marginTop: "0.5rem", color: "var(--accent-emerald)", fontWeight: 600 }}>
+                All Security Guardrails Active
+              </p>
+              <p style={{ fontSize: "0.75rem", color: "var(--text-secondary)", marginTop: "0.25rem" }}>
+                Zero active intrusion attempts or policy violations detected.
+              </p>
+            </div>
+          ) : (
+            <div className="table-responsive">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Threat Classification</th>
+                    <th>Severity</th>
+                    <th>Enforcement Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recentSecurityAlerts.map((evt) => (
+                    <tr key={evt.id}>
+                      <td className="font-mono" style={{ fontSize: "0.75rem" }}>
+                        {evt.created_at ? new Date(evt.created_at).toLocaleTimeString() : "-"}
+                      </td>
+                      <td>
+                        <strong>{evt.event_type}</strong>
+                      </td>
+                      <td>
+                        <SecurityBadge status={evt.severity} />
+                      </td>
+                      <td style={{ fontSize: "0.75rem", color: "var(--text-secondary)" }}>
+                        {evt.details?.action || evt.details?.reason || "Blocked execution"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
       </div>
     </div>
   );
 }
+
+export default OverviewView;

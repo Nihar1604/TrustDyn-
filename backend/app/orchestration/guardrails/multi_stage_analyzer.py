@@ -135,7 +135,8 @@ class MultiStageSemanticGuardrail(BaseSemanticGuardrail):
             sanitized_prior_steps.append(step)
 
         # 2. Bound context window size
-        bounded_steps = sanitized_prior_steps[-self.max_context_steps :]
+        step_limit = self.max_context_steps
+        bounded_steps = sanitized_prior_steps[-step_limit:]
 
         # Extract current step text
         current_text = request.prompt_text or ""
@@ -148,7 +149,8 @@ class MultiStageSemanticGuardrail(BaseSemanticGuardrail):
         prior_texts = [self._extract_text_from_step(s) for s in bounded_steps]
         combined_prior_text = " ".join(prior_texts)
         if len(combined_prior_text) > self.max_context_chars:
-            combined_prior_text = combined_prior_text[-self.max_context_chars :]
+            char_limit = self.max_context_chars
+            combined_prior_text = combined_prior_text[-char_limit:]
 
         full_context_window = (combined_prior_text + " " + current_text).strip()
 

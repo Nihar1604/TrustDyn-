@@ -1,6 +1,7 @@
 """Universal provider-independent Real Agent Adapter."""
 
 import asyncio
+import hashlib
 import json
 import logging
 import time
@@ -66,11 +67,21 @@ class RealAgentAdapter(BaseAgent):
             model_name=model_name,
             metadata=metadata,
         )
+        from app.core.config import get_settings
+
+        settings = get_settings()
         self.timeout_seconds = timeout_seconds
+        eff_provider = provider
+        eff_model = model_name
+        is_mock_prov = not eff_provider or eff_provider.lower() in ["mock", "deterministic"]
+        if settings.agent_execution_mode == "live" and is_mock_prov:
+            eff_provider = settings.llm_provider or "groq"
+            eff_model = settings.groq_model if eff_provider == "groq" else settings.llm_model
+
         self.llm_provider = provider_instance or ProviderRegistry.get_provider(
-            name=provider,
-            model_name=model_name,
-            fallback_to_mock=True,
+            name=eff_provider,
+            model_name=eff_model,
+            fallback_to_mock=(settings.agent_execution_mode != "live"),
         )
         self.system_prompt = system_prompt or self.DEFAULT_SYSTEM_PROMPTS.get(
             agent_type.lower(),
@@ -118,6 +129,25 @@ class RealAgentAdapter(BaseAgent):
             else:
                 output_payload = content
 
+            # Calculate prompt version hash and estimated cost
+            from app.orchestration.provider_pricing import estimate_provider_cost
+
+            prompt_hash = hashlib.sha256(self.system_prompt.encode("utf-8")).hexdigest()[:12]
+            p_tok = provider_res.token_usage.prompt_tokens if provider_res.token_usage else None
+            c_tok = provider_res.token_usage.completion_tokens if provider_res.token_usage else None
+            cost_usd = estimate_provider_cost(provider_res.model or self.model_name, p_tok, c_tok)
+
+            meta = {
+                "finish_reason": provider_res.finish_reason,
+                "capabilities": self.capabilities,
+                "provider_latency_ms": provider_res.latency_ms,
+                "provider_request_id": provider_res.request_id,
+                "provider_start_time": provider_res.start_time,
+                "provider_end_time": provider_res.end_time,
+                "prompt_version_hash": prompt_hash,
+                "estimated_cost_usd": cost_usd,
+            }
+
             response = AgentExecutionResponse(
                 status="success",
                 output=output_payload,
@@ -129,10 +159,7 @@ class RealAgentAdapter(BaseAgent):
                 model_name=provider_res.model or self.model_name,
                 task_id=task_id,
                 token_usage=provider_res.token_usage,
-                metadata={
-                    "finish_reason": provider_res.finish_reason,
-                    "capabilities": self.capabilities,
-                },
+                metadata=meta,
             )
             return response.to_dict()
 

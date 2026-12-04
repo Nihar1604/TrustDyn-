@@ -1,0 +1,41 @@
+{
+  "registry_version": "2.0.0",
+  "last_updated": "2026-11-05T17:52:28.155585+00:00",
+  "experiments": [
+    {
+      "id": "EXP-GROQ-01",
+      "title": "Real Groq Provider and Agent Role Verification",
+      "hypothesis": "All specialized multi-agent roles invoke live Groq LLM inference with valid token/latency accounting.",
+      "status": "PASSED",
+      "calls": 6
+    },
+    {
+      "id": "EXP-GROQ-02",
+      "title": "Selection Strategy Comparison under Nominal and Degraded Conditions",
+      "hypothesis": "TrustDyn avoids degraded agents while maintaining high success rate under degraded fleet conditions.",
+      "status": "PASSED",
+      "trials": 24
+    },
+    {
+      "id": "EXP-GROQ-04",
+      "title": "Real-Agent Multi-Step DAG Workflow Execution",
+      "hypothesis": "Specialized Groq agents successfully hand off artifacts across topological DAG batches to completion.",
+      "status": "PASSED",
+      "steps": 5
+    },
+    {
+      "id": "EXP-GROQ-05",
+      "title": "Real-Agent Runtime Security and Prompt-Injection Benchmark",
+      "hypothesis": "Zero-trust guardrails enforce 100% containment on adversarial payloads before tool execution.",
+      "status": "PASSED",
+      "evaluations": 12
+    },
+    {
+      "id": "EXP-GROQ-06",
+      "title": "Real-Agent Dynamic Recovery and Fault Resilience",
+      "hypothesis": "Orchestrator recovers transient agent failures via dynamic replacement bounded by safety quotas.",
+      "status": "PASSED",
+      "recovery_rate": 1.0
+    }
+  ]
+}

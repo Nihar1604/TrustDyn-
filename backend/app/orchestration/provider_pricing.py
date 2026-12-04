@@ -17,9 +17,16 @@ MODEL_PRICING_USD_PER_M: Dict[str, Tuple[float, float]] = {
     "llama-3.1-8b-instant": (0.05, 0.08),
     "llama-3.3-70b-versatile": (0.59, 0.79),
     "mixtral-8x7b-32768": (0.24, 0.24),
+    "qwen/qwen3.8-27b": (0.15, 0.20),
+    "qwen": (0.15, 0.20),
     # Anthropic Models
     "claude-3-5-sonnet-20241022": (3.00, 15.00),
     "claude-3-5-haiku-20241022": (0.80, 4.00),
+    # Google Gemini Models (Direct or OpenAI-compatible)
+    "gemini-3.1-flash-lite": (0.075, 0.30),
+    "gemini-3.5-flash": (0.075, 0.30),
+    "gemini-2.5-flash": (0.075, 0.30),
+    "gemini": (0.075, 0.30),
     # Local Ollama Models (Zero token billing cost)
     "llama3.2": (0.0, 0.0),
     "mistral": (0.0, 0.0),

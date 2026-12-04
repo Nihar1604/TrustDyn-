@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { StatusBadge, SecurityBadge, TrustScoreBar } from "../components/StatusBadge";
+import { BotIcon, SearchIcon, CloseIcon } from "../components/Icons";
 
 export function AgentRegistryView({ agents = [], loading = false }) {
   const [filterType, setFilterType] = useState("ALL");
@@ -29,20 +30,25 @@ export function AgentRegistryView({ agents = [], loading = false }) {
       <div className="card">
         <div className="card-header">
           <div>
-            <h2 className="card-title">🤖 Registered Agent Fleet</h2>
+            <h2 className="card-title">
+              <BotIcon size={18} color="var(--accent-cyan)" />
+              <span>Registered Agent Fleet</span>
+            </h2>
             <p className="card-subtitle">
               Live multi-agent registry with trust scores, capability matrices, and runtime security statuses
             </p>
           </div>
           <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
-            <input
-              type="text"
-              placeholder="Search agents or capabilities..."
-              className="form-input"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              style={{ width: "240px" }}
-            />
+            <div className="search-input-wrapper">
+              <SearchIcon size={14} className="search-icon" color="var(--text-muted)" />
+              <input
+                type="text"
+                placeholder="Search agents or capabilities..."
+                className="form-input search-input"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
             <select
               className="form-select"
               value={filterType}
@@ -160,26 +166,14 @@ export function AgentRegistryView({ agents = [], loading = false }) {
         )}
       </div>
 
-      {/* Agent Detail Modal / Drawer */}
+      {/* Agent Detail Modal */}
       {selectedAgent && (
         <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            background: "rgba(0,0,0,0.7)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 100,
-            padding: "1rem",
-          }}
+          className="modal-backdrop"
           onClick={() => setSelectedAgent(null)}
         >
           <div
-            className="card"
+            className="card modal-content"
             style={{ maxWidth: "600px", width: "100%", maxHeight: "90vh", overflowY: "auto", margin: 0 }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -189,7 +183,8 @@ export function AgentRegistryView({ agents = [], loading = false }) {
                 <p className="card-subtitle font-mono">{selectedAgent.id}</p>
               </div>
               <button className="btn btn-secondary btn-sm" onClick={() => setSelectedAgent(null)}>
-                ✕ Close
+                <CloseIcon size={14} />
+                <span>Close</span>
               </button>
             </div>
 

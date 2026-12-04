@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { SecurityBadge, StatusBadge } from "../components/StatusBadge";
+import { ShieldIcon, RefreshCwIcon, ShieldCheckIcon, AlertTriangleIcon } from "../components/Icons";
 
 export function SecurityTrustView({ securityEvents = [], recoveryEvents = [], loading = false }) {
   const [severityFilter, setSeverityFilter] = useState("ALL");
@@ -10,55 +11,63 @@ export function SecurityTrustView({ securityEvents = [], recoveryEvents = [], lo
     return e.severity?.toUpperCase() === severityFilter;
   });
 
-  return (
-    <div>
-      {/* Security Threat Metric Banner */}
-      <div className="grid-3" style={{ marginBottom: "1.5rem" }}>
-        <div className="stat-tile">
-          <div className="stat-label">Runtime Threat Interception</div>
-          <div className="stat-value" style={{ color: "var(--accent-emerald)" }}>
-            100.0%
-          </div>
-          <div className="stat-subtext">
-            8 / 8 Zero-Day & Prompt Injection Classes Contained
-          </div>
-        </div>
+  const criticalCount = securityEvents.filter(
+    (e) => e.severity === "CRITICAL" || e.severity === "HIGH"
+  ).length;
 
+  return (
+    <div style={{ display: "grid", gap: "1.5rem" }}>
+      {/* Real Security Metrics Tiles */}
+      <div className="grid-3">
         <div className="stat-tile">
-          <div className="stat-label">Security Audit Events</div>
-          <div className="stat-value">
-            {securityEvents.length}
+          <div className="stat-label">Logged Security Events</div>
+          <div className="stat-value" style={{ color: criticalCount > 0 ? "var(--accent-amber)" : "var(--accent-emerald)" }}>
+            <ShieldCheckIcon size={22} color={criticalCount > 0 ? "var(--accent-amber)" : "var(--accent-emerald)"} />
+            <span>{securityEvents.length} Recorded</span>
           </div>
           <div className="stat-subtext">
-            Logged across agent execution pipelines
+            {criticalCount} Critical/High severity interventions
           </div>
         </div>
 
         <div className="stat-tile">
           <div className="stat-label">Autonomous Recovery Events</div>
           <div className="stat-value" style={{ color: "var(--accent-cyan)" }}>
-            {recoveryEvents.length}
+            <RefreshCwIcon size={20} color="var(--accent-cyan)" />
+            <span>{recoveryEvents.length} Triggers</span>
           </div>
           <div className="stat-subtext">
-            Bounded dynamic agent replacement triggers
+            Self-healing agent replacement and retry logs
+          </div>
+        </div>
+
+        <div className="stat-tile">
+          <div className="stat-label">Zero-Trust Policy Enforcement</div>
+          <div className="stat-value">
+            <span style={{ color: "var(--accent-emerald)" }}>ENFORCING</span>
+          </div>
+          <div className="stat-subtext">
+            Pre-execution semantic inspection & output validation
           </div>
         </div>
       </div>
 
       <div className="card">
         <div className="card-header">
-          <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
+          <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
             <button
               className={`btn ${activeSubTab === "security" ? "btn-primary" : "btn-secondary"}`}
               onClick={() => setActiveSubTab("security")}
             >
-              🛡️ Security Audit Log ({securityEvents.length})
+              <ShieldIcon size={14} />
+              <span>Security Audit Log ({securityEvents.length})</span>
             </button>
             <button
               className={`btn ${activeSubTab === "recovery" ? "btn-primary" : "btn-secondary"}`}
               onClick={() => setActiveSubTab("recovery")}
             >
-              🔄 Recovery & Replacement Log ({recoveryEvents.length})
+              <RefreshCwIcon size={14} />
+              <span>Recovery & Replacement Log ({recoveryEvents.length})</span>
             </button>
           </div>
 
@@ -131,7 +140,7 @@ export function SecurityTrustView({ securityEvents = [], recoveryEvents = [], lo
             <div className="empty-state">
               <p>No failure recovery events recorded.</p>
               <p style={{ fontSize: "0.75rem", marginTop: "0.25rem" }}>
-                Workflows executed smoothly without triggering fault recovery or dynamic replacement.
+                Workflows executed without triggering dynamic agent replacement.
               </p>
             </div>
           ) : (
@@ -140,11 +149,12 @@ export function SecurityTrustView({ securityEvents = [], recoveryEvents = [], lo
                 <thead>
                   <tr>
                     <th>Timestamp</th>
-                    <th>Failure Type</th>
-                    <th>Status</th>
+                    <th>Workflow ID</th>
                     <th>Failed Agent</th>
+                    <th>Failure Classification</th>
+                    <th>Strategy</th>
                     <th>Replacement Agent</th>
-                    <th>Attempts</th>
+                    <th>Status</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -153,20 +163,27 @@ export function SecurityTrustView({ securityEvents = [], recoveryEvents = [], lo
                       <td className="font-mono" style={{ fontSize: "0.75rem" }}>
                         {rec.created_at ? new Date(rec.created_at).toLocaleTimeString() : "-"}
                       </td>
-                      <td>
-                        <span className="badge badge-warning">{rec.failure_type}</span>
-                      </td>
-                      <td>
-                        <StatusBadge status={rec.status} />
-                      </td>
                       <td className="font-mono" style={{ fontSize: "0.75rem" }}>
-                        {rec.failed_agent_id ? `${rec.failed_agent_id.slice(0, 8)}...` : "None"}
+                        {rec.workflow_id ? `${rec.workflow_id.slice(0, 8)}...` : "-"}
+                      </td>
+                      <td className="font-mono" style={{ fontSize: "0.75rem", color: "var(--accent-rose)" }}>
+                        {rec.failed_agent_id ? `${rec.failed_agent_id.slice(0, 8)}...` : "Unknown"}
+                      </td>
+                      <td>
+                        <span className="badge badge-warning" style={{ fontSize: "0.7rem" }}>
+                          {rec.failure_type}
+                        </span>
+                      </td>
+                      <td>
+                        <span className="badge badge-info" style={{ fontSize: "0.7rem" }}>
+                          {rec.strategy}
+                        </span>
                       </td>
                       <td className="font-mono" style={{ fontSize: "0.75rem", color: "var(--accent-emerald)" }}>
                         {rec.replacement_agent_id ? `${rec.replacement_agent_id.slice(0, 8)}...` : "None"}
                       </td>
-                      <td className="font-mono" style={{ fontSize: "0.8rem" }}>
-                        {rec.recovery_attempts || 1}
+                      <td>
+                        <StatusBadge status={rec.status} />
                       </td>
                     </tr>
                   ))}
@@ -179,3 +196,5 @@ export function SecurityTrustView({ securityEvents = [], recoveryEvents = [], lo
     </div>
   );
 }
+
+export default SecurityTrustView;

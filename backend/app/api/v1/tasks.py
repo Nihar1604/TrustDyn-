@@ -4,6 +4,7 @@ from typing import List, Optional
 
 from app.core.database import get_db
 from app.schemas.task import (
+    SubTaskResponse,
     TaskAnalysisResult,
     TaskAnalyzeRequest,
     TaskCreateRequest,
@@ -103,3 +104,62 @@ async def get_task_by_id(
 ):
     """Retrieve a single task and its subtasks by ID."""
     return task_service.get_task_or_404(db=db, task_id=task_id)
+
+
+@router.post(
+    "/{task_id}/decompose",
+    response_model=TaskDecompositionResponse,
+    summary="Decompose an existing persisted task",
+    description="Decompose a previously created task into subtasks or return its existing decomposed DAG.",
+)
+async def decompose_existing_task(
+    task_id: str,
+    db: Session = Depends(get_db),
+):
+    """Retrieve or generate subtask DAG decomposition for an existing task."""
+    from app.models.task import SubTask, SubTaskStatus
+    from app.orchestration.task_decomposer import task_decomposer
+
+    task = task_service.get_task_or_404(db=db, task_id=task_id)
+    if task.subtasks:
+        return TaskDecompositionResponse(
+            task_id=task.id,
+            description=task.description,
+            task_type=task.task_type,
+            complexity=task.complexity,
+            requires_decomposition=task.requires_decomposition,
+            total_subtasks=len(task.subtasks),
+            subtasks=[SubTaskResponse.model_validate(st) for st in task.subtasks],
+        )
+
+    analysis = task_service.analyze_task(description=task.description, context=task.context)
+    subtask_creates = task_decomposer.decompose(
+        analysis=analysis, description=task.description, context=task.context
+    )
+    for st in subtask_creates:
+        subtask_entity = SubTask(
+            task_id=task.id,
+            title=st.title,
+            description=st.description,
+            required_capabilities=st.required_capabilities,
+            priority=st.priority.value,
+            dependencies=st.dependencies,
+            estimated_complexity=st.estimated_complexity.value,
+            status=SubTaskStatus.PENDING.value,
+            input_context=st.input_context,
+            expected_output=st.expected_output,
+        )
+        db.add(subtask_entity)
+
+    task.requires_decomposition = True
+    db.commit()
+    db.refresh(task)
+    return TaskDecompositionResponse(
+        task_id=task.id,
+        description=task.description,
+        task_type=task.task_type,
+        complexity=task.complexity,
+        requires_decomposition=task.requires_decomposition,
+        total_subtasks=len(task.subtasks),
+        subtasks=[SubTaskResponse.model_validate(st) for st in task.subtasks],
+    )

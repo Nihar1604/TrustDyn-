@@ -1,6 +1,6 @@
 """Standardized, normalized response structure for all agent executions."""
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from typing import Any, Dict, Optional
 
 
@@ -11,9 +11,19 @@ class TokenUsage:
     prompt_tokens: int = 0
     completion_tokens: int = 0
     total_tokens: int = 0
+    cached_tokens: int = 0
+    reasoning_tokens: int = 0
 
-    def to_dict(self) -> Dict[str, int]:
-        return asdict(self)
+    def to_dict(self, include_details: bool = False) -> Dict[str, int]:
+        d = {
+            "prompt_tokens": self.prompt_tokens,
+            "completion_tokens": self.completion_tokens,
+            "total_tokens": self.total_tokens,
+        }
+        if include_details or self.cached_tokens > 0 or self.reasoning_tokens > 0:
+            d["cached_tokens"] = self.cached_tokens
+            d["reasoning_tokens"] = self.reasoning_tokens
+        return d
 
 
 @dataclass

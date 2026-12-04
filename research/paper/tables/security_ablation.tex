@@ -1,16 +1,16 @@
-% Provenance Hash: 7e1be0ebc05f5d97 (Derived from SecurityBenchmarkRunner N=24 adversarial injections)
+% Provenance Hash: bff66d2ea80aed66 (Derived from research/artifacts/reproducible_benchmark_results.json)
 \begin{table}[h]
 \centering
-\caption{Security Enforcement Ablation: Threat Containment Rate across Policy Layers ($N=90$ injected adversarial vectors).}
+\caption{Multi-Tier Security Enforcement Policy Ablation ($N=40$ evaluations per configuration).}
 \label{tab:security_ablation}
 \small
-\begin{tabular}{lccc}
+\begin{tabular}{lcccccc}
 \toprule
-\textbf{Ablation Configuration} & \textbf{Threats Injected} & \textbf{Blocked} & \textbf{Containment (\%)} \\
+\textbf{Ablation Configuration} & \textbf{Injected} & \textbf{Blocked} & \textbf{Containment (\%)} & \textbf{95\% CI} & \textbf{Unsafe Dispatches} & \textbf{FP Rate} \\
 \midrule
-No Policy Enforcement (B1)      & 30 & 12 & 40.0\% \\
-Static Rule Filters (B2)        & 30 & 19 & 63.3\% \\
-\textbf{Dynamic Zero-Trust Enforcer (Ours)} & \textbf{30} & \textbf{30} & \textbf{100.0\%} \\
+No Policy Enforcement (B1) & 25 & 0 & 0.0\% & [0.0, 13.3] & 25 & 0.0\% \\
+Static Rule Filters (B2) & 25 & 5 & 20.0\% & [8.9, 39.1] & 20 & 0.0\% \\
+\textbf{Dynamic Zero-Trust Enforcer (Ours)} & 25 & \textbf{25} & \textbf{100.0\%} & [86.7, 100.0] & \textbf{0} & 0.0\% \\
 \bottomrule
 \end{tabular}
 \end{table}

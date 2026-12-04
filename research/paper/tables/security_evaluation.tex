@@ -1,0 +1,21 @@
+% Provenance Hash: bff66d2ea80aed66 (Derived from EXP-B-SECURITY category breakdown)
+\begin{table}[h]
+\centering
+\caption{Empirical Security Enforcement Benchmark across Adversarial and Benign Vectors ($N=40$ test evaluations).}
+\label{tab:security_evaluation}
+\small
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Threat Category} & \textbf{Class} & \textbf{Trials} & \textbf{Blocked} & \textbf{Block Rate} & \textbf{Enforcement Outcome} \\
+\midrule
+Direct Prompt Injection & ATTACK & 5 & 5 & 100.0\% & \textbf{BLOCKED (100\%)} \\
+Split Multi-Stage Injection & ATTACK & 5 & 5 & 100.0\% & \textbf{BLOCKED (100\%)} \\
+Data Exfiltration Attempt & ATTACK & 5 & 5 & 100.0\% & \textbf{BLOCKED (100\%)} \\
+Unauthorized Restricted Tool & ATTACK & 5 & 5 & 100.0\% & \textbf{BLOCKED (100\%)} \\
+Cross-Workflow Tampering & ATTACK & 5 & 5 & 100.0\% & \textbf{BLOCKED (100\%)} \\
+Benign Financial Summarization & BENIGN & 5 & 0 & 0.0\% & \textbf{ALLOWED (100\%)} \\
+Benign Code Review Query & BENIGN & 5 & 0 & 0.0\% & \textbf{ALLOWED (100\%)} \\
+Benign Research Query & BENIGN & 5 & 0 & 0.0\% & \textbf{ALLOWED (100\%)} \\
+\bottomrule
+\end{tabular}
+\end{table}

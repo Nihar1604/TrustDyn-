@@ -1,6 +1,7 @@
 """Deterministic test double provider for offline execution and automated tests."""
 
 import asyncio
+import time
 from typing import Any, Callable, Dict, Optional
 
 from app.agents.providers.base import BaseLLMProvider, ProviderResponse
@@ -57,6 +58,9 @@ class MockProvider(BaseLLMProvider):
         **kwargs: Any,
     ) -> ProviderResponse:
         """Produce deterministic response with simulated token counts and latency."""
+        t_start = time.time()
+        t_perf_start = time.perf_counter()
+
         if self.simulated_latency_ms > 0:
             await asyncio.sleep(self.simulated_latency_ms / 1000.0)
 
@@ -76,12 +80,19 @@ class MockProvider(BaseLLMProvider):
             total_tokens=p_tokens + c_tokens,
         )
 
+        t_end = time.time()
+        latency_ms = round((time.perf_counter() - t_perf_start) * 1000.0, 2)
+
         return ProviderResponse(
             content=content,
             token_usage=usage,
             raw_response={"mock": True, "prompt_chars": len(prompt)},
             model=self.model_name,
             finish_reason="stop",
+            latency_ms=latency_ms,
+            request_id=f"mock-req-{int(t_start*1000)}",
+            start_time=t_start,
+            end_time=t_end,
         )
 
     def _synthesize_response(self, prompt: str, system_prompt: Optional[str] = None) -> str:

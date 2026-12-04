@@ -2,11 +2,12 @@ import React, { useState, useEffect, useCallback } from "react";
 import { Header } from "./components/Header";
 import { Navigation } from "./components/Navigation";
 import { OverviewView } from "./views/OverviewView";
+import { RunTaskView } from "./views/RunTaskView";
 import { AgentRegistryView } from "./views/AgentRegistryView";
 import { WorkflowMonitorView } from "./views/WorkflowMonitorView";
 import { SecurityTrustView } from "./views/SecurityTrustView";
 import { TelemetryObservabilityView } from "./views/TelemetryObservabilityView";
-import { ResearchEvaluationView } from "./views/ResearchEvaluationView";
+import { AlertTriangleIcon } from "./components/Icons";
 import { api, subscribeTelemetryStream } from "./api/client";
 
 export function App() {
@@ -94,19 +95,19 @@ export function App() {
         if (event.event_type.startsWith("workflow.") || event.event_type.startsWith("task.")) {
           api.getWorkflows({ limit: 50 }).then((wf) => {
             if (wf) setWorkflows(wf);
-          }).catch(() => {});
+          }).catch(() => { });
         } else if (event.event_type === "security.alert") {
           api.getSecurityEvents({ limit: 100 }).then((sec) => {
             if (sec) setSecurityEvents(sec);
-          }).catch(() => {});
+          }).catch(() => { });
         } else if (event.event_type.startsWith("recovery.")) {
           api.getRecoveryEvents({ limit: 100 }).then((rec) => {
             if (rec) setRecoveryEvents(rec);
-          }).catch(() => {});
+          }).catch(() => { });
         } else if (event.event_type === "trust.updated") {
           api.getAgents({ limit: 100 }).then((ag) => {
             if (ag) setAgents(ag);
-          }).catch(() => {});
+          }).catch(() => { });
         }
       },
       (err) => {
@@ -157,17 +158,29 @@ export function App() {
       <main className="main-content">
         {networkError && (
           <div className="alert alert-error">
-            <span>⚠ <strong>Connection Notice:</strong> {networkError}</span>
+            <AlertTriangleIcon size={16} />
+            <span><strong>Connection Notice:</strong> {networkError}</span>
           </div>
         )}
 
         {activeTab === "overview" && (
           <OverviewView
             systemStatus={systemStatus}
-            latestBenchmark={latestBenchmark}
+            workflows={workflows}
+            agents={agents}
+            securityEvents={securityEvents}
+            onNavigateToRunTask={() => setActiveTab("run-task")}
+            onNavigateToWorkflow={(wfId) => setActiveTab("workflows")}
             onRefresh={fetchAllData}
+          />
+        )}
+
+        {activeTab === "run-task" && (
+          <RunTaskView
+            systemStatus={systemStatus}
             liveEvents={liveEvents}
-            streamStatus={streamStatus}
+            onNavigateToWorkflow={(wfId) => setActiveTab("workflows")}
+            onRefresh={fetchAllData}
           />
         )}
 
@@ -203,13 +216,6 @@ export function App() {
             liveEvents={liveEvents}
             streamStatus={streamStatus}
             streamTransportInfo={streamTransportInfo}
-          />
-        )}
-
-        {activeTab === "research" && (
-          <ResearchEvaluationView
-            latestBenchmark={latestBenchmark}
-            onRefresh={fetchAllData}
           />
         )}
       </main>

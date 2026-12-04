@@ -16,6 +16,10 @@ class ProviderResponse:
     raw_response: Optional[Dict[str, Any]] = None
     model: str = ""
     finish_reason: Optional[str] = None
+    latency_ms: Optional[float] = None
+    request_id: Optional[str] = None
+    start_time: Optional[float] = None
+    end_time: Optional[float] = None
 
 
 class BaseLLMProvider(ABC):

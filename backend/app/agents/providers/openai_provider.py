@@ -1,6 +1,7 @@
 """OpenAI-compatible REST provider supporting OpenAI, Groq, Ollama, DeepSeek, and vLLM."""
 
 import logging
+import time
 from typing import Any, Dict, Optional
 
 import httpx
@@ -118,27 +119,48 @@ class OpenAICompatibleProvider(BaseLLMProvider):
 
         endpoint = f"{self.api_base}/chat/completions"
 
+        t_start_utc = time.time()
+        t_perf_start = time.perf_counter()
+
         try:
             async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
                 res = await client.post(endpoint, json=payload, headers=headers)
                 res.raise_for_status()
                 data = res.json()
 
+            t_perf_end = time.perf_counter()
+            t_end_utc = time.time()
+            latency_ms = round((t_perf_end - t_perf_start) * 1000.0, 2)
+
             choice = data["choices"][0]
             content = choice["message"]["content"]
             usage_data = data.get("usage") or {}
+            prompt_details = usage_data.get("prompt_tokens_details") or {}
+            completion_details = usage_data.get("completion_tokens_details") or {}
+
             usage = TokenUsage(
                 prompt_tokens=usage_data.get("prompt_tokens", 0),
                 completion_tokens=usage_data.get("completion_tokens", 0),
                 total_tokens=usage_data.get("total_tokens", 0),
+                cached_tokens=prompt_details.get("cached_tokens", 0),
+                reasoning_tokens=completion_details.get("reasoning_tokens", 0),
             )
+
+            req_id = data.get("id")
+            raw_meta = {"id": req_id, "model": data.get("model")}
+            if "system_fingerprint" in data:
+                raw_meta["system_fingerprint"] = data.get("system_fingerprint")
 
             return ProviderResponse(
                 content=content,
                 token_usage=usage,
-                raw_response={"id": data.get("id"), "model": data.get("model")},
+                raw_response=raw_meta,
                 model=data.get("model", self.model_name),
                 finish_reason=choice.get("finish_reason"),
+                latency_ms=latency_ms,
+                request_id=req_id,
+                start_time=t_start_utc,
+                end_time=t_end_utc,
             )
 
         except httpx.TimeoutException as exc:

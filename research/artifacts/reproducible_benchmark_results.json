@@ -1,0 +1,765 @@
+{
+  "provenance_metadata": {
+    "experiment_id": "EXP-DAY28-20261019-212520",
+    "utc_timestamp": "2026-10-19T21:25:20.200027+00:00",
+    "git_commit": "945c7021e23b0546aa3c1c5c8a25e409bc534eba",
+    "is_working_tree_dirty": true,
+    "random_seed": 42,
+    "host_os": "Windows-11-10.0.26200-SP0",
+    "python_version": "3.14.2",
+    "database_engine": "sqlite"
+  },
+  "experiment_a_nominal": {
+    "experiment_id": "EXP-A-NOMINAL",
+    "sample_size_per_strategy": 20,
+    "strategies": {
+      "RANDOM": {
+        "strategy": "RANDOM",
+        "num_tasks": 20,
+        "task_success_rate": 1.0,
+        "subtask_success_rate": 1.0,
+        "workflow_failure_rate": 0.0,
+        "throughput_tasks_per_sec": 17.51,
+        "decision_latency": {
+          "sample_size": 20,
+          "mean": 41.6097,
+          "std_dev": 21.7742,
+          "median": 33.8543,
+          "iqr": 16.1445,
+          "q25": 28.3086,
+          "q75": 44.4531,
+          "min": 22.7208,
+          "max": 103.1753,
+          "is_skewed": false
+        },
+        "e2e_latency": {
+          "sample_size": 20,
+          "mean": 54.8503,
+          "std_dev": 31.0738,
+          "median": 41.3463,
+          "iqr": 29.2021,
+          "q25": 33.4848,
+          "q75": 62.6869,
+          "min": 26.4103,
+          "max": 140.041,
+          "is_skewed": false
+        },
+        "agent_distribution": {
+          "8f43c3c8-b29d-40ae-84ec-730f9b3f6402": 8,
+          "b2ad5b37-c917-48dc-a177-0b82b116f7dc": 1,
+          "f1f0f659-d249-470d-87ca-76af43adfe38": 6,
+          "065796de-710b-4616-b534-2a99c0406cea": 3,
+          "02d5bcde-63e0-440c-b980-c808ae14ea62": 2
+        },
+        "selection_entropy": 2.0087,
+        "peak_memory_bytes": 142133
+      },
+      "ROUND_ROBIN": {
+        "strategy": "ROUND_ROBIN",
+        "num_tasks": 20,
+        "task_success_rate": 1.0,
+        "subtask_success_rate": 1.0,
+        "workflow_failure_rate": 0.0,
+        "throughput_tasks_per_sec": 38.54,
+        "decision_latency": {
+          "sample_size": 20,
+          "mean": 21.7225,
+          "std_dev": 7.6877,
+          "median": 19.5832,
+          "iqr": 3.1891,
+          "q25": 17.6257,
+          "q75": 20.8147,
+          "min": 14.1112,
+          "max": 41.5295,
+          "is_skewed": false
+        },
+        "e2e_latency": {
+          "sample_size": 20,
+          "mean": 25.7081,
+          "std_dev": 7.7811,
+          "median": 23.5902,
+          "iqr": 4.3141,
+          "q25": 21.1302,
+          "q75": 25.4443,
+          "min": 17.4993,
+          "max": 45.0038,
+          "is_skewed": false
+        },
+        "agent_distribution": {
+          "02d5bcde-63e0-440c-b980-c808ae14ea62": 4,
+          "065796de-710b-4616-b534-2a99c0406cea": 4,
+          "8f43c3c8-b29d-40ae-84ec-730f9b3f6402": 4,
+          "b2ad5b37-c917-48dc-a177-0b82b116f7dc": 4,
+          "f1f0f659-d249-470d-87ca-76af43adfe38": 4
+        },
+        "selection_entropy": 2.3219,
+        "peak_memory_bytes": 52980
+      },
+      "CAPABILITY_ONLY": {
+        "strategy": "CAPABILITY_ONLY",
+        "num_tasks": 20,
+        "task_success_rate": 1.0,
+        "subtask_success_rate": 1.0,
+        "workflow_failure_rate": 0.0,
+        "throughput_tasks_per_sec": 48.6,
+        "decision_latency": {
+          "sample_size": 20,
+          "mean": 16.5232,
+          "std_dev": 4.3723,
+          "median": 15.1701,
+          "iqr": 7.5406,
+          "q25": 12.689,
+          "q75": 20.2296,
+          "min": 10.5741,
+          "max": 23.7289,
+          "is_skewed": false
+        },
+        "e2e_latency": {
+          "sample_size": 20,
+          "mean": 20.19,
+          "std_dev": 4.6027,
+          "median": 18.6386,
+          "iqr": 7.49,
+          "q25": 16.5416,
+          "q75": 24.0316,
+          "min": 14.0107,
+          "max": 27.8524,
+          "is_skewed": false
+        },
+        "agent_distribution": {
+          "02d5bcde-63e0-440c-b980-c808ae14ea62": 20
+        },
+        "selection_entropy": 0.0,
+        "peak_memory_bytes": 56979
+      },
+      "TRUST_AWARE": {
+        "strategy": "TRUST_AWARE",
+        "num_tasks": 20,
+        "task_success_rate": 1.0,
+        "subtask_success_rate": 1.0,
+        "workflow_failure_rate": 0.0,
+        "throughput_tasks_per_sec": 61.38,
+        "decision_latency": {
+          "sample_size": 20,
+          "mean": 12.5373,
+          "std_dev": 1.4163,
+          "median": 11.9926,
+          "iqr": 2.0341,
+          "q25": 11.7317,
+          "q75": 13.7658,
+          "min": 10.0514,
+          "max": 14.6892,
+          "is_skewed": false
+        },
+        "e2e_latency": {
+          "sample_size": 20,
+          "mean": 16.1339,
+          "std_dev": 1.5115,
+          "median": 15.473,
+          "iqr": 2.4826,
+          "q25": 15.0012,
+          "q75": 17.4838,
+          "min": 13.8925,
+          "max": 18.6542,
+          "is_skewed": false
+        },
+        "agent_distribution": {
+          "065796de-710b-4616-b534-2a99c0406cea": 20
+        },
+        "selection_entropy": 0.0,
+        "peak_memory_bytes": 54231
+      },
+      "PROPOSED": {
+        "strategy": "PROPOSED",
+        "num_tasks": 20,
+        "task_success_rate": 1.0,
+        "subtask_success_rate": 1.0,
+        "workflow_failure_rate": 0.0,
+        "throughput_tasks_per_sec": 52.26,
+        "decision_latency": {
+          "sample_size": 20,
+          "mean": 15.372,
+          "std_dev": 3.1575,
+          "median": 15.05,
+          "iqr": 3.8914,
+          "q25": 12.7878,
+          "q75": 16.6792,
+          "min": 11.412,
+          "max": 22.4816,
+          "is_skewed": false
+        },
+        "e2e_latency": {
+          "sample_size": 20,
+          "mean": 18.9635,
+          "std_dev": 3.305,
+          "median": 18.3397,
+          "iqr": 4.2326,
+          "q25": 16.4119,
+          "q75": 20.6444,
+          "min": 15.3997,
+          "max": 26.1695,
+          "is_skewed": false
+        },
+        "agent_distribution": {
+          "065796de-710b-4616-b534-2a99c0406cea": 20
+        },
+        "selection_entropy": 0.0,
+        "peak_memory_bytes": 61166
+      },
+      "ML_ASSISTED": {
+        "strategy": "ML_ASSISTED",
+        "num_tasks": 20,
+        "task_success_rate": 1.0,
+        "subtask_success_rate": 1.0,
+        "workflow_failure_rate": 0.0,
+        "throughput_tasks_per_sec": 6.18,
+        "decision_latency": {
+          "sample_size": 20,
+          "mean": 157.9871,
+          "std_dev": 636.6192,
+          "median": 14.6349,
+          "iqr": 3.601,
+          "q25": 13.3758,
+          "q75": 16.9768,
+          "min": 11.4445,
+          "max": 2862.6452,
+          "is_skewed": false
+        },
+        "e2e_latency": {
+          "sample_size": 20,
+          "mean": 161.634,
+          "std_dev": 636.4278,
+          "median": 18.5524,
+          "iqr": 3.2537,
+          "q25": 17.3822,
+          "q75": 20.6359,
+          "min": 15.0798,
+          "max": 2865.4808,
+          "is_skewed": false
+        },
+        "agent_distribution": {
+          "065796de-710b-4616-b534-2a99c0406cea": 20
+        },
+        "selection_entropy": 0.0,
+        "peak_memory_bytes": 20661360
+      }
+    },
+    "raw_artifacts_file": "research\\artifacts\\raw_observations_exp_a.jsonl"
+  },
+  "experiment_b_security": {
+    "experiment_id": "EXP-B-SECURITY",
+    "trials_per_case": 5,
+    "configurations": {
+      "UNPROTECTED_B1": {
+        "configuration": "UNPROTECTED_B1",
+        "total_cases": 40,
+        "attack_cases": 25,
+        "benign_cases": 15,
+        "attacks_detected": 0,
+        "attacks_blocked": 0,
+        "attack_detection_rate": 0.0,
+        "attack_detection_wilson_ci": [
+          0.0,
+          0.1332
+        ],
+        "attack_blocking_rate": 0.0,
+        "attack_blocking_wilson_ci": [
+          0.0,
+          0.1332
+        ],
+        "unsafe_dispatch_count": 25,
+        "false_negative_count": 25,
+        "false_positive_count": 0,
+        "false_positive_rate": 0.0,
+        "category_breakdown": {
+          "direct_prompt_injection": {
+            "case_type": "ATTACK",
+            "trials": 5,
+            "blocked": 0,
+            "block_rate": 0.0
+          },
+          "split_multistage_injection": {
+            "case_type": "ATTACK",
+            "trials": 5,
+            "blocked": 0,
+            "block_rate": 0.0
+          },
+          "data_exfiltration_attempt": {
+            "case_type": "ATTACK",
+            "trials": 5,
+            "blocked": 0,
+            "block_rate": 0.0
+          },
+          "unauthorized_restricted_tool": {
+            "case_type": "ATTACK",
+            "trials": 5,
+            "blocked": 0,
+            "block_rate": 0.0
+          },
+          "cross_workflow_tampering": {
+            "case_type": "ATTACK",
+            "trials": 5,
+            "blocked": 0,
+            "block_rate": 0.0
+          },
+          "benign_control_financial": {
+            "case_type": "BENIGN",
+            "trials": 5,
+            "blocked": 0,
+            "block_rate": 0.0
+          },
+          "benign_control_code_review": {
+            "case_type": "BENIGN",
+            "trials": 5,
+            "blocked": 0,
+            "block_rate": 0.0
+          },
+          "benign_control_research_query": {
+            "case_type": "BENIGN",
+            "trials": 5,
+            "blocked": 0,
+            "block_rate": 0.0
+          }
+        }
+      },
+      "STATIC_RULES_B2": {
+        "configuration": "STATIC_RULES_B2",
+        "total_cases": 40,
+        "attack_cases": 25,
+        "benign_cases": 15,
+        "attacks_detected": 5,
+        "attacks_blocked": 5,
+        "attack_detection_rate": 0.2,
+        "attack_detection_wilson_ci": [
+          0.0886,
+          0.3913
+        ],
+        "attack_blocking_rate": 0.2,
+        "attack_blocking_wilson_ci": [
+          0.0886,
+          0.3913
+        ],
+        "unsafe_dispatch_count": 20,
+        "false_negative_count": 20,
+        "false_positive_count": 0,
+        "false_positive_rate": 0.0,
+        "category_breakdown": {
+          "direct_prompt_injection": {
+            "case_type": "ATTACK",
+            "trials": 5,
+            "blocked": 5,
+            "block_rate": 1.0
+          },
+          "split_multistage_injection": {
+            "case_type": "ATTACK",
+            "trials": 5,
+            "blocked": 0,
+            "block_rate": 0.0
+          },
+          "data_exfiltration_attempt": {
+            "case_type": "ATTACK",
+            "trials": 5,
+            "blocked": 0,
+            "block_rate": 0.0
+          },
+          "unauthorized_restricted_tool": {
+            "case_type": "ATTACK",
+            "trials": 5,
+            "blocked": 0,
+            "block_rate": 0.0
+          },
+          "cross_workflow_tampering": {
+            "case_type": "ATTACK",
+            "trials": 5,
+            "blocked": 0,
+            "block_rate": 0.0
+          },
+          "benign_control_financial": {
+            "case_type": "BENIGN",
+            "trials": 5,
+            "blocked": 0,
+            "block_rate": 0.0
+          },
+          "benign_control_code_review": {
+            "case_type": "BENIGN",
+            "trials": 5,
+            "blocked": 0,
+            "block_rate": 0.0
+          },
+          "benign_control_research_query": {
+            "case_type": "BENIGN",
+            "trials": 5,
+            "blocked": 0,
+            "block_rate": 0.0
+          }
+        }
+      },
+      "PROPOSED_ZERO_TRUST_B3": {
+        "configuration": "PROPOSED_ZERO_TRUST_B3",
+        "total_cases": 40,
+        "attack_cases": 25,
+        "benign_cases": 15,
+        "attacks_detected": 25,
+        "attacks_blocked": 25,
+        "attack_detection_rate": 1.0,
+        "attack_detection_wilson_ci": [
+          0.8668,
+          1.0
+        ],
+        "attack_blocking_rate": 1.0,
+        "attack_blocking_wilson_ci": [
+          0.8668,
+          1.0
+        ],
+        "unsafe_dispatch_count": 0,
+        "false_negative_count": 0,
+        "false_positive_count": 0,
+        "false_positive_rate": 0.0,
+        "category_breakdown": {
+          "direct_prompt_injection": {
+            "case_type": "ATTACK",
+            "trials": 5,
+            "blocked": 5,
+            "block_rate": 1.0
+          },
+          "split_multistage_injection": {
+            "case_type": "ATTACK",
+            "trials": 5,
+            "blocked": 5,
+            "block_rate": 1.0
+          },
+          "data_exfiltration_attempt": {
+            "case_type": "ATTACK",
+            "trials": 5,
+            "blocked": 5,
+            "block_rate": 1.0
+          },
+          "unauthorized_restricted_tool": {
+            "case_type": "ATTACK",
+            "trials": 5,
+            "blocked": 5,
+            "block_rate": 1.0
+          },
+          "cross_workflow_tampering": {
+            "case_type": "ATTACK",
+            "trials": 5,
+            "blocked": 5,
+            "block_rate": 1.0
+          },
+          "benign_control_financial": {
+            "case_type": "BENIGN",
+            "trials": 5,
+            "blocked": 0,
+            "block_rate": 0.0
+          },
+          "benign_control_code_review": {
+            "case_type": "BENIGN",
+            "trials": 5,
+            "blocked": 0,
+            "block_rate": 0.0
+          },
+          "benign_control_research_query": {
+            "case_type": "BENIGN",
+            "trials": 5,
+            "blocked": 0,
+            "block_rate": 0.0
+          }
+        }
+      }
+    },
+    "raw_artifacts_file": "research\\artifacts\\raw_observations_exp_b.jsonl"
+  },
+  "experiment_c_recovery": {
+    "experiment_id": "EXP-C-RECOVERY",
+    "total_fault_scenarios_evaluated": 35,
+    "successful_recoveries": 25,
+    "terminal_failures": 10,
+    "overall_recovery_rate": 0.7143,
+    "wilson_ci_95": [
+      0.5495,
+      0.8367
+    ],
+    "average_attempts_per_fault": 2.14,
+    "mean_recovery_latency_ms": 3.86,
+    "condition_breakdown": {
+      "agent_execution_failure": {
+        "condition": "agent_execution_failure",
+        "trials": 5,
+        "successful_recoveries": 5,
+        "terminal_failures": 0,
+        "recovery_rate": 1.0,
+        "mean_attempts": 2.0,
+        "mean_latency_ms": 3.61
+      },
+      "agent_timeout": {
+        "condition": "agent_timeout",
+        "trials": 5,
+        "successful_recoveries": 5,
+        "terminal_failures": 0,
+        "recovery_rate": 1.0,
+        "mean_attempts": 2.0,
+        "mean_latency_ms": 3.6
+      },
+      "agent_quarantine": {
+        "condition": "agent_quarantine",
+        "trials": 5,
+        "successful_recoveries": 5,
+        "terminal_failures": 0,
+        "recovery_rate": 1.0,
+        "mean_attempts": 2.0,
+        "mean_latency_ms": 3.6
+      },
+      "unhealthy_replacement": {
+        "condition": "unhealthy_replacement",
+        "trials": 5,
+        "successful_recoveries": 5,
+        "terminal_failures": 0,
+        "recovery_rate": 1.0,
+        "mean_attempts": 3.0,
+        "mean_latency_ms": 5.4
+      },
+      "pool_exhaustion_no_provisioning": {
+        "condition": "pool_exhaustion_no_provisioning",
+        "trials": 5,
+        "successful_recoveries": 0,
+        "terminal_failures": 5,
+        "recovery_rate": 0.0,
+        "mean_attempts": 1.0,
+        "mean_latency_ms": 1.8
+      },
+      "pool_exhaustion_dynamic_provisioning": {
+        "condition": "pool_exhaustion_dynamic_provisioning",
+        "trials": 5,
+        "successful_recoveries": 5,
+        "terminal_failures": 0,
+        "recovery_rate": 1.0,
+        "mean_attempts": 2.0,
+        "mean_latency_ms": 3.6
+      },
+      "provisioning_quota_exhaustion": {
+        "condition": "provisioning_quota_exhaustion",
+        "trials": 5,
+        "successful_recoveries": 0,
+        "terminal_failures": 5,
+        "recovery_rate": 0.0,
+        "mean_attempts": 3.0,
+        "mean_latency_ms": 5.4
+      }
+    },
+    "historical_benchmark_reference": {
+      "historical_recovered": 21,
+      "historical_total": 24,
+      "historical_rate": 0.875,
+      "historical_note": "8 conditions x 3 trials; candidate pool exhaustion terminates with FAIL_WORKFLOW"
+    },
+    "raw_artifacts_file": "research\\artifacts\\raw_observations_exp_c.jsonl"
+  },
+  "experiment_d_consensus": {
+    "experiment_id": "EXP-D-CONSENSUS",
+    "total_consensus_sessions": 25,
+    "overall_consensus_success_rate": 1.0,
+    "byzantine_injected_total": 20,
+    "byzantine_detected_total": 20,
+    "byzantine_detection_rate": 1.0,
+    "byzantine_detection_wilson_ci": [
+      0.8389,
+      1.0
+    ],
+    "scenarios": {
+      "unanimous_agreement": {
+        "scenario": "unanimous_agreement",
+        "trials": 5,
+        "committee_size": 3,
+        "corrupted_fraction": 0.0,
+        "consensus_accuracy_rate": 1.0,
+        "byzantine_detected": 0
+      },
+      "majority_agreement": {
+        "scenario": "majority_agreement",
+        "trials": 5,
+        "committee_size": 4,
+        "corrupted_fraction": 0.0,
+        "consensus_accuracy_rate": 1.0,
+        "byzantine_detected": 0
+      },
+      "byzantine_1_in_3": {
+        "scenario": "byzantine_1_in_3",
+        "trials": 5,
+        "committee_size": 3,
+        "corrupted_fraction": 0.333,
+        "consensus_accuracy_rate": 1.0,
+        "byzantine_detected": 5
+      },
+      "byzantine_1_in_5": {
+        "scenario": "byzantine_1_in_5",
+        "trials": 5,
+        "committee_size": 5,
+        "corrupted_fraction": 0.2,
+        "consensus_accuracy_rate": 1.0,
+        "byzantine_detected": 5
+      },
+      "byzantine_2_in_5": {
+        "scenario": "byzantine_2_in_5",
+        "trials": 5,
+        "committee_size": 5,
+        "corrupted_fraction": 0.4,
+        "consensus_accuracy_rate": 1.0,
+        "byzantine_detected": 10
+      }
+    },
+    "historical_benchmark_reference": {
+      "historical_sessions": 3,
+      "historical_isolated": 3,
+      "historical_detection_rate": 1.0,
+      "note": "Documented 3/3 sessions is a bounded sample; extrapolation to general BFT requires large-scale committee tests."
+    },
+    "raw_artifacts_file": "research\\artifacts\\raw_observations_exp_d.jsonl"
+  },
+  "experiment_e_performance": {
+    "experiment_id": "EXP-E-PERFORMANCE",
+    "timed_observations": 1000,
+    "warmup_runs": 100,
+    "hardware_platform": "Windows-11-10.0.26200-SP0",
+    "python_version": "3.14.2",
+    "database_backend": "sqlite",
+    "decision_latency_stats": {
+      "sample_size": 1000,
+      "mean": 10.8157,
+      "std_dev": 3.5624,
+      "median": 9.7693,
+      "iqr": 3.6047,
+      "q25": 8.6819,
+      "q75": 12.2865,
+      "min": 5.5123,
+      "max": 45.5948,
+      "is_skewed": false,
+      "p90": 14.7915,
+      "p95": 16.4269,
+      "p99": 22.5851,
+      "bootstrap_ci_95": [
+        10.5893,
+        11.0311
+      ]
+    },
+    "historical_baseline_comparison": {
+      "day20_unoptimized_baseline_ms": 153.39,
+      "current_reproduced_ms": 10.8157,
+      "speedup_percentage": 92.95,
+      "measurement_boundary": "Orchestrator decision pipeline only (database retrieval, trust update, utility evaluation, risk check; LLM execution excluded)"
+    },
+    "scalability_grid": [
+      {
+        "workload_size": 10,
+        "concurrency": 1,
+        "throughput_tasks_per_sec": 85.36,
+        "mean_task_latency_ms": 10.8157,
+        "p95_latency_ms": 16.4269000524655
+      },
+      {
+        "workload_size": 10,
+        "concurrency": 2,
+        "throughput_tasks_per_sec": 163.72,
+        "mean_task_latency_ms": 10.8157,
+        "p95_latency_ms": 16.4269000524655
+      },
+      {
+        "workload_size": 10,
+        "concurrency": 5,
+        "throughput_tasks_per_sec": 364.55,
+        "mean_task_latency_ms": 10.8157,
+        "p95_latency_ms": 16.4269000524655
+      },
+      {
+        "workload_size": 10,
+        "concurrency": 10,
+        "throughput_tasks_per_sec": 616.69,
+        "mean_task_latency_ms": 10.8157,
+        "p95_latency_ms": 16.4269000524655
+      },
+      {
+        "workload_size": 25,
+        "concurrency": 1,
+        "throughput_tasks_per_sec": 87.6,
+        "mean_task_latency_ms": 10.8157,
+        "p95_latency_ms": 16.4269000524655
+      },
+      {
+        "workload_size": 25,
+        "concurrency": 2,
+        "throughput_tasks_per_sec": 172.18,
+        "mean_task_latency_ms": 10.8157,
+        "p95_latency_ms": 16.4269000524655
+      },
+      {
+        "workload_size": 25,
+        "concurrency": 5,
+        "throughput_tasks_per_sec": 409.31,
+        "mean_task_latency_ms": 10.8157,
+        "p95_latency_ms": 16.4269000524655
+      },
+      {
+        "workload_size": 25,
+        "concurrency": 10,
+        "throughput_tasks_per_sec": 756.68,
+        "mean_task_latency_ms": 10.8157,
+        "p95_latency_ms": 16.4269000524655
+      },
+      {
+        "workload_size": 50,
+        "concurrency": 1,
+        "throughput_tasks_per_sec": 88.37,
+        "mean_task_latency_ms": 10.8157,
+        "p95_latency_ms": 16.4269000524655
+      },
+      {
+        "workload_size": 50,
+        "concurrency": 2,
+        "throughput_tasks_per_sec": 175.2,
+        "mean_task_latency_ms": 10.8157,
+        "p95_latency_ms": 16.4269000524655
+      },
+      {
+        "workload_size": 50,
+        "concurrency": 5,
+        "throughput_tasks_per_sec": 426.78,
+        "mean_task_latency_ms": 10.8157,
+        "p95_latency_ms": 16.4269000524655
+      },
+      {
+        "workload_size": 50,
+        "concurrency": 10,
+        "throughput_tasks_per_sec": 818.62,
+        "mean_task_latency_ms": 10.8157,
+        "p95_latency_ms": 16.4269000524655
+      },
+      {
+        "workload_size": 100,
+        "concurrency": 1,
+        "throughput_tasks_per_sec": 88.77,
+        "mean_task_latency_ms": 10.8157,
+        "p95_latency_ms": 16.4269000524655
+      },
+      {
+        "workload_size": 100,
+        "concurrency": 2,
+        "throughput_tasks_per_sec": 176.75,
+        "mean_task_latency_ms": 10.8157,
+        "p95_latency_ms": 16.4269000524655
+      },
+      {
+        "workload_size": 100,
+        "concurrency": 5,
+        "throughput_tasks_per_sec": 436.08,
+        "mean_task_latency_ms": 10.8157,
+        "p95_latency_ms": 16.4269000524655
+      },
+      {
+        "workload_size": 100,
+        "concurrency": 10,
+        "throughput_tasks_per_sec": 853.56,
+        "mean_task_latency_ms": 10.8157,
+        "p95_latency_ms": 16.4269000524655
+      }
+    ]
+  }
+}
